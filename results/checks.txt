@@ -5,6 +5,13 @@ test_egg_mass_and_dates (test_benchmark.BenchmarkTests.test_egg_mass_and_dates) 
 test_phase_table (test_benchmark.BenchmarkTests.test_phase_table) ... ok
 test_recompute_scores (test_benchmark.BenchmarkTests.test_recompute_scores) ... ok
 test_upstream_flux (test_benchmark.BenchmarkTests.test_upstream_flux) ... ok
+test_calibration_order (test_control.ControlTests.test_calibration_order) ... ok
+test_cash_and_tail (test_control.ControlTests.test_cash_and_tail) ... ok
+test_fit_excludes_held_out (test_control.ControlTests.test_fit_excludes_held_out) ... ok
+test_grid_maximum (test_control.ControlTests.test_grid_maximum) ... ok
+test_inputs (test_control.ControlTests.test_inputs) ... ok
+test_paired_results (test_control.ControlTests.test_paired_results) ... ok
+test_static_recovery (test_control.ControlTests.test_static_recovery) ... ok
 test_all_reports (test_ensemble.EnsembleTests.test_all_reports) ... ok
 test_copy_and_explicit_tensor (test_ensemble.EnsembleTests.test_copy_and_explicit_tensor) ... ok
 test_defensive_checks (test_ensemble.EnsembleTests.test_defensive_checks) ... ok
@@ -42,7 +49,7 @@ test_reject_nan (test_surrogate.SurrogateTests.test_reject_nan) ... ok
 test_replay_weights (test_surrogate.SurrogateTests.test_replay_weights) ... ok
 
 ----------------------------------------------------------------------
-Ran 42 tests in 4.919s
+Ran 49 tests in 5.280s
 
 OK
 Plan(rate=300, north=0.5) coarse/fine oil 193037.64 192924.85 peak 328.66 328.72 discounted margins 48487669 48455351

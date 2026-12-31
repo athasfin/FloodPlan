@@ -1,0 +1,31 @@
+<section class="box" id="optimization">
+<div class="row"><div><small class="eyebrow">Egg Model &nbsp; / &nbsp; Injection optimization</small>
+<h2>When is the next barrel of water worth injecting?</h2></div>
+<a href="https://github.com/athasfin/FloodPlan/tree/main/floodplan/opt">Method and data ↗</a></div>
+<p>Compare three injection periods across 1,291 feasible schedules. All eight injectors use the same rate. This experiment has its own schedule and fixed costs, separate from the 2D planner.</p>
+<div class="validation-grid">
+<div>
+<div class="row"><label for="riskWeight">Weight on the worst 20% of outcomes</label><b id="riskLabel" class="good"></b></div>
+<input type="range" id="riskWeight" min="0" max="100" step="5" value="50">
+<div id="controlsSchedule"></div>
+<p id="screenResult"></p>
+<label>Compare a feasible schedule · % of base
+<select id="candidate" style="display:block;margin-top:6px"></select></label>
+<p id="customScore"></p>
+</div>
+<div class="box" style="margin:0"><small class="eyebrow">Full simulation &nbsp; / &nbsp; 20 test geologies</small>
+<h2 id="riskGain"></h2>
+<div id="riskDetails"></div>
+<p id="riskCaution"></p></div>
+</div>
+<div class="row balance"><h2>Discounted cash flow · USD million</h2>
+<select id="controlCase" aria-label="Test geology for discounted cash flow"></select></div>
+<div class="validation-grid"><div>
+<div class="legend"><b>━ Selected schedule</b> &nbsp; <span>━ Constant rate</span> &nbsp; <strong style="color:#ffbd79">┅ ML prediction</strong></div>
+<div id="controlChart"></div>
+</div><div>
+<div id="controlValues"></div>
+<p id="controlCoverage"></p></div></div>
+<details><summary>Assumptions and scope</summary><p>Risk-adjusted NPV blends the average with the mean of the lowest fifth. The published schedule was selected at 50% downside weight on 60 fitting geologies. The slider reranks that grid. Separate test results always refer to the published schedule.</p>
+<p>Illustrative economics use $300 per reservoir m³ of oil, $9 per m³ injected, $12 per m³ of produced water, $20 million upfront and a 10% effective annual discount rate. Tax, fixed operating costs and abandonment are excluded. Injector pressure is monitored at report dates. No fracture limit or operational safety assessment is available.</p></details>
+</section>

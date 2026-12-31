@@ -19,6 +19,14 @@ for(const mode of ['exact','mc'])for(let m=0;m<7;m++)for(const day of [0,49,119]
  plotForecast();
  for(const area of ['quantiles','distribution','fan'])assert(!/undefined|NaN|Infinity/.test($(area).innerHTML));
 }
+for(const id of Object.keys(ctrl.paths)){
+ $('controlCase').value=id;controlView();
+ assert(!/NaN|undefined|Infinity/.test($('controlChart').innerHTML));
+}
+for(const v of [0,50,100]){
+ $('riskWeight').value=v;riskView();assert($('controlsSchedule').innerHTML.includes('95.400'));
+}
+resetControl();console.log("Control scores and all held-out NPV curves passed");
 assert.equal(mlIds.length,20);
 for(const id of mlIds)for(let k=0;k<4;k++)for(let f=0;f<2;f++){
  $('mlId').value=id;$('mlDay').value=k;$('mlField').value=f;$('mlMetric').value=3*f;showML();

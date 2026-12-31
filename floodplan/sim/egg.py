@@ -90,7 +90,7 @@ class Egg:
         self.row = np.r_[self.ids,self.edges,self.ends]
         self.col = np.r_[self.ids,self.ends,self.edges]
 
-    def pressure(self, sw):
+    def pressure(self, sw, rate=RATE):
         # u = p - 395 - oil hydrostatic head from the first completion.
         w,o = phases(sw)
         total = w+o
@@ -115,7 +115,7 @@ class Egg:
         rhs[j[v]] += buoy
         rhs[inj] += ti*head
         rhs[pro] += tp*tail
-        rhs[self.n:] = RATE-(ti*head).reshape(8,7).sum(1)
+        rhs[self.n:] = rate-(ti*head).reshape(8,7).sum(1)
         mat = coo_matrix((np.r_[diag,-c,-c],(self.row,self.col)),shape=(len(rhs),)*2).tocsr()
         u,info = cg(mat,rhs,x0=self.u,M=diags(1/diag),rtol=2e-11,maxiter=2000)
         if info or not np.isfinite(u).all():
@@ -129,20 +129,26 @@ class Egg:
             raise ArithmeticError(f"Crossflow outside model: {qi.min()}, {qp.min()}")
         return q,qi,qp,np.max(abs(mat@u-rhs))
 
-    def simulate(self, days=3600, refresh=10, cfl=.78, *, observe=None):
+    def simulate(self, days=3600, refresh=10, cfl=.78, *, observe=None, rates=None):
         if not (days>0 and days%30==0 and 0<cfl<=1 and 0<refresh<=30):
             raise ValueError("Invalid time controls")
+        rates = np.full(days//30,RATE) if rates is None else np.asarray(rates,float)
+        if rates.shape != (days//30,) or not np.isfinite(rates).all() or rates.min()<=0:
+            raise ValueError("Supply one positive per-injector rate per reporting interval")
+        injected = 0.
         sw = np.full(self.n,.1)
         i,j,v = self.i,self.j,self.v
         iv,jv = i[v],j[v]
         water = oil = balance = residual = 0.
         history = []
         for day in range(30,days+1,30):
+            rate = rates[day//30-1]
+            injected += 240*rate
             remaining = 30.
             while remaining>1e-9:
                 block = min(remaining,refresh,1 if day==30 else 30)
                 remaining -= block
-                q,qi,qp,err = self.pressure(sw)
+                q,qi,qp,err = self.pressure(sw,rate)
                 residual = max(residual,err)
                 up = np.where(q>=0,i,j)
                 outgoing = np.bincount(up,abs(q),minlength=self.n)
@@ -170,16 +176,16 @@ class Egg:
                         raise ArithmeticError(f"Invalid saturation {sw.min()}, {sw.max()}")
                     water += dt*wp.sum()
                     oil += dt*(qp-wp).sum()
-            q,qi,qp,err = self.pressure(sw)
+            q,qi,qp,err = self.pressure(sw,rate)
             residual = max(residual,err)
             f = phases(sw[self.produce])
             qw = qp*f[0]/(f[0]+f[1])
             qop = (qp-qw).reshape(4,7).sum(1)
             stored = PV*(sw-.1).sum()
-            balance = max(balance,abs(oil-stored),abs(day*RATE*8-water-stored))
+            balance = max(balance,abs(oil-stored),abs(injected-water-stored))
             p = self.u[:self.n]+395+self.depth*.08825985
             if observe is not None:
                 observe(day, sw, p)
-            history.append([day,oil,water,day*RATE*8,qop.sum(),qw.sum(),qi.sum(),
+            history.append([day,oil,water,injected,qop.sum(),qw.sum(),qi.sum(),
                             p.mean(),*(395+self.u[self.n:]),*qop])
         return np.array(history),float(balance),float(residual)

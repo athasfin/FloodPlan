@@ -76,6 +76,11 @@ def compute():
 
 def render():
     html=(ROOT/'template.html').read_text(encoding='utf-8')
+    from floodplan.opt.report import bundle as controls
+    opt_path=ROOT/'floodplan/opt'
+    html=html.replace('__OPT_PANEL__',(opt_path/'panel.html').read_text(encoding='utf-8'))
+    html=html.replace('__OPT_JS__',(opt_path/'panel.js').read_text(encoding='utf-8'))
+    html=html.replace('__CONTROL_DATA__',json.dumps(controls(),separators=(',',':'),allow_nan=False))
     ml_path=ROOT/'floodplan/surrogate'
     html=html.replace('__ML_PANEL__',(ml_path/'panel.html').read_text(encoding='utf-8'))
     html=html.replace('__ML_JS__',(ml_path/'panel.js').read_text(encoding='utf-8'))

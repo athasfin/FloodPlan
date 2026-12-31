@@ -1,7 +1,7 @@
 # [FloodPlan](https://athasfin.github.io/FloodPlan/)
 
 **Integrated reservoir simulation, material balance and waterflood screening**  
-Version 0.6.0 · Undergraduate research prototype · Synthetic data only
+Version 0.7.0 · Undergraduate research prototype · Synthetic data only
 
 **[Open the live dashboard →](https://athasfin.github.io/FloodPlan/)** &nbsp; No download or sign-in required.
 
@@ -11,6 +11,24 @@ Version 0.6.0 · Undergraduate research prototype · Synthetic data only
 How much water should each injector receive when reservoir pressure limits the total rate? FloodPlan compares 35 fixed injection strategies using a two-phase finite-volume simulator. Each plan includes pressure and saturation maps, production histories, a material balance check and a discounted operating margin.
 
 [![Synthetic waterflood with permeability and porosity maps, final saturation and oil production](FloodPlan_preview.png)](https://athasfin.github.io/FloodPlan/)
+
+## Week 6 · Risk-adjusted waterflood optimization
+
+[Explore the optimizer](https://athasfin.github.io/FloodPlan/#optimization) · [Reproduce the experiment](floodplan/opt) · [Inspect all 1,291 schedules](results/control/ranking.csv) · [See the full-simulator checks](https://github.com/athasfin/FloodPlan/actions/runs/53023829227)
+
+**Producing less oil increased project value in this synthetic case.** Across 20 held-out Egg geologies, reducing late water injection saved more in injection and disposal costs than the lost oil revenue. Risk-adjusted NPV rose by **$4.59 million (5.64%)**. The score equally weights mean NPV and the average of the lowest fifth of outcomes.
+
+| Full-simulator results | Constant rate | Selected schedule |
+| --- | ---: | ---: |
+| Injection per well, days 1–720 | 79.5 rm³/day | 95.4 rm³/day |
+| Injection per well, days 721–3,600 | 79.5 rm³/day | 51.675 rm³/day |
+| Average oil produced | 503,620 rm³ | 489,226 rm³ |
+| Mean NPV | $82.94M | $87.77M |
+| Risk-adjusted NPV | $81.30M | $85.89M |
+
+Differential evolution and exhaustive scoring selected the same three-period schedule on 60 training geologies. The last two rates coincided. A separate 20-case calibration group set joint oil and cash-flow error bands. These covered 19/20 base histories and 20/20 selected histories in the test group. The wider bands trade precision for coverage.
+
+This is an open-loop screening study with illustrative economics and common injector rates. The simulator verified the winning candidate against the base case. Nearby schedules could rank differently under full simulation. Pressure safety and field performance remain unverified.
 
 ## Week 5 · Machine learning surrogate
 
@@ -132,8 +150,8 @@ Rebuilding replaces generated tables and the HTML in the project folder. The sup
 Optional Docker launch from this folder uses the same Streamlit entry point.
 
 ~~~sh
-docker build -t floodplan:0.6.0 .
-docker run --rm -p 127.0.0.1:8501:8501 floodplan:0.6.0
+docker build -t floodplan:0.7.0 .
+docker run --rm -p 127.0.0.1:8501:8501 floodplan:0.7.0
 ~~~
 
 Open http://localhost:8501. The repository supplies a CI configuration for GitHub Actions. The static HTML also runs without a server.
@@ -226,7 +244,7 @@ This model omits gas, gravity, capillarity, compressibility, off-axis tensors, f
 
 | Check | Result in the packaged run |
 | --- | --- |
-| Independent tests | 42 passed, including surrogate evaluation, uncertainty, Monte Carlo, two-axis pressure, series resistance, inverse pressure scaling, single-step storage, symmetry, CSV validation and 1D displacement |
+| Independent tests | 49 passed, including schedule ranking, surrogate evaluation, uncertainty, Monte Carlo, two-axis pressure, series resistance, inverse pressure scaling, single-step storage, symmetry, CSV validation and 1D displacement |
 | v0.2 regression with original controls | All 1,295 records reproduced for oil, water, running peak and recovery, within 10⁻⁶ in each recorded unit |
 | Worst absolute phase residual over 35 reference plans | 2.64 × 10⁻⁸ rm³, below the 10⁻⁵ rm³ gate |
 | Worst local pressure-equation imbalance | 7.11 × 10⁻¹² rm³/day or less |
@@ -251,9 +269,9 @@ The 36 reporting intervals each last 30 days. At interval end day t, cash flow =
 
 ## Next research gates
 
-1. Test spatial convergence and add capillarity and well control switching. The 2D planner retains fixed pressure cells. The 3D Egg extension uses Peaceman well indices and fixed controls.
+1. Test spatial convergence and add capillarity and well control switching. The 2D planner retains fixed pressure cells. The 3D Egg extension uses Peaceman well indices and scheduled injection rates.
 2. Evaluate the interval on fresh geologies and compare the hybrid with alternative surrogates across injection schedules. Keep the existing test set frozen.
-3. Optimize time-dependent schedules under uncertainty, including injection constraints, production limits, BHP, water handling, capital costs and shut-in choices. Re-simulate proposed optima on held-out realizations. A closed-loop claim also requires measurement updates and repeat optimization.
+3. Add well-specific allocation, BHP limits, water capacity and shut-in choices. Test near-optimal schedules with the full simulator. Closed-loop control requires measurement updates and repeat optimization.
 4. Use Volve or Norne as a separate field study after verifying pressure, PVT, well histories, injection allocation and redistribution rights. No field data are distributed here.
 
 ## Technical reading
