@@ -1,5 +1,6 @@
 Playback, pause, end-of-run and reset passed
-<b class="good">Within pressure limit</b> &nbsp; · &nbsp; 16 of 35 feasible. Best tested split at 400 m³/day sends 60% north and yields $50.83M.
+<b class="good">Within pressure limit</b> &nbsp; · &nbsp; 15 of 35 feasible. Best tested split at 300 m³/day sends 40% north and yields $49.53M.
 PASS
 9 diagnostics passed
+37 benchmark cases, all observables, date endpoints and pressure disagreement warning passed
 35 plans × 7 maps × 3 dates, pricing, constraints and 2 rock comparisons passed

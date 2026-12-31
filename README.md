@@ -1,7 +1,7 @@
 # [FloodPlan](https://athasfin.github.io/FloodPlan/)
 
 **Integrated reservoir simulation, material balance and waterflood screening**  
-Version 0.3.1 · Undergraduate research prototype · Synthetic data only
+Version 0.4.0 · Undergraduate research prototype · Synthetic data only
 
 **[Open the live dashboard →](https://athasfin.github.io/FloodPlan/)** &nbsp; No download or sign-in required.
 
@@ -12,10 +12,18 @@ How much water should each injector receive when reservoir pressure limits the t
 
 [![Synthetic waterflood with permeability and porosity maps, final saturation and oil production](FloodPlan_preview.png)](https://athasfin.github.io/FloodPlan/)
 
+## Week 3 · External comparison
+
+[Explore paired histories](https://athasfin.github.io/FloodPlan/#validation) · [Read the benchmark report](benchmark/README.md) · [Inspect the data](results/validation)
+
+A seven-layer extension ran one reconstruction of the Egg benchmark for 3,600 days. FloodPlan produced 498,512 m³ of oil versus 496,476 m³ in OPM Flow, a 0.41% difference. Both first exceeded 1% field water cut in the interval ending on day 180. The mean absolute field-pressure difference was 0.17 bar. These results cover one synthetic realization.
+
+The dashboard's 2D planner has a separate OPM check. It exposed a pressure discrepancy that changed the selected plan. The comparison panel lets you inspect the reported values, tolerances and history of each run.
+
 ## Try a pressure-constrained waterflood
 
-1. [Launch FloodPlan](https://athasfin.github.io/FloodPlan/). Keep injection at **400 m³/day** and the pressure limit at **350 bar**.
-2. Change the north/south split to **50% / 50%**. The peak pressure rises above the limit. Select **Apply best feasible plan** to return to **60% / 40%**.
+1. [Launch FloodPlan](https://athasfin.github.io/FloodPlan/). Set injection to **400 m³/day** and the pressure limit at **350 bar**.
+2. Change the north/south split to **60% / 40%**. The peak pressure rises above the limit. Select **Apply best feasible plan** to return to **300 m³/day, 40% / 60%**.
 3. Press **Play** to watch the water move through the grid. Switch between pressure, saturation, Kx, Ky, Ky/Kx, porosity and cell pore volume. The map and material balance follow the slider. Summary cards and rankings describe the full run.
 4. Try a different water disposal cost under **Economic assumptions** and select **Export ranking** to save a CSV. Open **Diagnostics** to explore nine classical plots.
 
@@ -25,19 +33,19 @@ For offline use, download the project ZIP, extract it and open **FloodPlan.html*
 
 ## Which injection split passes the pressure screen?
 
-At **400 m³/day**, sending half of the water to each injector produces a peak cell pressure of **366.95 bar**. Sending 60% north and 40% south reduces that peak to **346.73 bar**. This shift directs more water to the more permeable northern pathway. It sacrifices about 4,194 rm³ of oil at this rate to satisfy the illustrative 350-bar screen.
+At 400 m³/day with 60% sent north, the previous estimate of 346.73 bar was too low. OPM Flow gave 350.60 bar. Using upstream fluid mobility brings FloodPlan to 350.24 bar. Both values exceed the 350-bar example limit. The earlier selection is superseded.
 
-| Day 1,080 | Base | Highest margin among 16 feasible plans |
+| Day 1,080 | Base | Highest margin among 15 feasible plans |
 | --- | ---: | ---: |
-| Total injection, rm³/day | 300 | 400 |
-| North share | 50% | 60% |
-| Oil produced, rm³ | 194,008 | 206,131 |
-| Water produced, rm³ | 129,992 | 225,869 |
-| Recovery | 51.32% | 54.53% |
-| Peak cell pressure, bar | 325.30 | 346.73 |
-| Discounted operating margin, USD million | 48.76 | 50.83 |
+| Total injection, rm³/day | 300 | 300 |
+| North share | 50% | 40% |
+| Oil produced, rm³ | 193,038 | 196,639 |
+| Water produced, rm³ | 130,962 | 127,361 |
+| Recovery | 51.07% | 52.02% |
+| Peak cell pressure, bar | 328.66 | 344.53 |
+| Discounted operating margin, USD million | 48.49 | 49.53 |
 
-The selected plan produces 12,123 additional rm³ of oil and 95,877 additional rm³ of water relative to the base. The margin gain depends on all three assumed unit values. The screen compares 35 constant controls in one synthetic reservoir. The 350-bar threshold has no field safety interpretation.
+Shifting 30 rm³/day south increases production by about 3,601 rm³ of oil and reduces water production by the same volume. The calculated margin increases by about USD 1.04 million. These values depend on the illustrative economics. Cell pressure provides a screening criterion only. No fracture or operating safety limit has been estimated.
 
 ### Separate the effects of permeability and storage
 
@@ -45,12 +53,12 @@ In **What changes with the rock?**, select 400 m³/day. The four runs below use 
 
 | Permeability | Porosity | Peak bar | Oil, rm³ | First 30-day report above 1% water cut |
 | --- | --- | ---: | ---: | ---: |
-| Isotropic | Uniform | 339.86 | 205,783 | Day 210 |
-| Isotropic | Variable | 339.77 | 211,113 | Day 240 |
-| Directional | Uniform | 367.06 | 205,145 | Day 210 |
-| Directional | Variable | 366.95 | 210,325 | Day 240 |
+| Isotropic | Uniform | 343.32 | 204,881 | Day 210 |
+| Isotropic | Variable | 343.31 | 210,278 | Day 240 |
+| Directional | Uniform | 371.48 | 204,296 | Day 210 |
+| Directional | Variable | 371.48 | 209,524 | Day 240 |
 
-Here, decreasing Ky raises peak pressure by about 27 bar at either porosity setting. Moving more storage into the channel delays the first report over 1% water cut by one reporting interval. This is a result for these prescribed rock maps. An observed field could behave differently. See [factorial runs](results/sensitivity.csv) and [plan results](results/plans.csv).
+Here, decreasing Ky raises peak pressure by about 28 bar at either porosity setting. Moving more storage into the channel delays the first report over 1% water cut by one reporting interval. This is a result for these prescribed rock maps. An observed field could behave differently. See [factorial runs](results/sensitivity.csv) and [plan results](results/plans.csv).
 
 ## Run Python locally
 
@@ -88,8 +96,8 @@ Rebuilding replaces generated tables and the HTML in the project folder. The sup
 Optional Docker launch from this folder uses the same Streamlit entry point.
 
 ~~~sh
-docker build -t floodplan:0.3.1 .
-docker run --rm -p 127.0.0.1:8501:8501 floodplan:0.3.1
+docker build -t floodplan:0.4.0 .
+docker run --rm -p 127.0.0.1:8501:8501 floodplan:0.4.0
 ~~~
 
 Open http://localhost:8501. The repository supplies a CI configuration for GitHub Actions. The static HTML also runs without a server.
@@ -97,22 +105,22 @@ Open http://localhost:8501. The repository supplies a CI configuration for GitHu
 ## Run your own rock grid
 
 1. Copy [samples/rock.csv](samples/rock.csv) to a private location. Keep the header exactly as supplied. Use one row per cell, coordinates starting at 1, permeability in mD, and porosity as a fraction. The loader rejects incomplete grids, repeated cells, transposed array shapes, invalid coordinates, nonpositive permeability and porosity outside (0,1).
-2. Open **Custom grid** in the local Streamlit app, or use the command below. The example runs the selected 60/40 plan. Supply a new output directory on each run. The command leaves the offline planning dashboard unchanged.
+2. Open **Custom grid** in the local Streamlit app, or use the command below. The example runs the selected 40/60 plan. Supply a new output directory on each run. The command leaves the offline planning dashboard unchanged.
 3. Inspect history.csv, final_grid.csv and summary.csv. The private/ directory is ignored by Git and Docker. Keep all confidential inputs outside the tracked samples and results directories.
 
 ~~~sh
-python -B run_case.py --grid samples/rock.csv --rate 400 --north 0.60 --out private/run1
+python -B run_case.py --grid samples/rock.csv --rate 300 --north 0.40 --out private/run1
 ~~~
 
 ~~~python
 from floodplan.sim import Plan, RockGrid, simulate
 
 rock = RockGrid.from_csv("samples/rock.csv")
-rows = simulate(Plan(400, 0.60), rock=rock)
+rows = simulate(Plan(300, 0.40), rock=rock)
 print(rows[-1]["peak"], rows[-1]["rf"])
 ~~~
 
-The grid constructor also accepts scalars, flat 315-element arrays or 15 × 21 matrices for each of kx, ky and phi. The old k argument selects isotropic permeability and uniform 20% porosity. To repeat the v0.2 time controls, set startup=10 as well. Running build.py regenerates the synthetic rock template and reference results.
+The grid constructor also accepts scalars, flat 315-element arrays or 15 × 21 matrices for each of kx, ky and phi. The old k argument selects isotropic permeability and uniform 20% porosity. To repeat the v0.2 time controls, set startup=10 and legacy=True as well. Running build.py regenerates the synthetic rock template and reference results.
 
 ## How the modules connect
 
@@ -169,7 +177,7 @@ The model is a horizontal 21 × 15 Cartesian grid. Each cell measures 25 m × 25
 ### Pressure and water transport
 
 - The tensor is diagonal in the grid axes. Kx controls flow between columns and Ky between rows. The synthetic high-Kx channel and low-Kx baffle retain the previous geometry. Ky/Kx varies smoothly from 0.253 to 0.750. Porosity varies from 13.13% to 25.13% using a centred log-permeability trend plus a sinusoidal variation. See [rock.py](floodplan/sim/rock.py) for the exact construction.
-- For a square cell, set a = K_normal × total mobility on each side of a face. Face conductance is C × thickness × 2/(1/a_left + 1/a_right). C converts mD, cP and bar to m³/day with SI geometry. This is the harmonic average of total conductivity. The sparse pressure equation balances all outward face fluxes against each prescribed injection rate. Producer rates follow from the inward fluxes.
+- For a square cell, the face conductance is C × thickness × 2/(1/K_left + 1/K_right) × upstream total mobility. Each K is the grid-normal permeability. The solver iterates until the mobility selection agrees with the calculated flow direction to tolerance. C converts mD, cP and bar to m³/day with SI geometry. The sparse pressure equation balances all outward face fluxes against each prescribed injection rate. Producer rates follow from the inward fluxes.
 - Each water flux uses the upstream fractional flow times total face flux. Water enters the injection cells at unit water fraction. Producers withdraw water at the local fractional flow times their liquid rate. Incompressibility forces total production to equal total injection.
 - The saturation increment is Δt × net water inflow / PV_i, where PV_i = 7,500 × φ_i rm³. For every pressure block choose enough equal transport substeps that 4 Δt max_i(outflow_i / PV_i) ≤ 0.65. Outflow includes production. Four bounds the derivative of the specified water fractional-flow function. The most restrictive cell controls the time step.
 - Pressure is recomputed every half day for the first 30 days, then every ten days. Transport uses the latest pressure fluxes. The reported peak is the largest sampled pressure across all pressure solves. No interpolation is used to infer the exact continuous peak.
@@ -181,15 +189,15 @@ This model omits gas, gravity, capillarity, compressibility, off-axis tensors, f
 
 | Check | Result in the packaged run |
 | --- | --- |
-| Independent tests | 22 passed, including two-axis pressure, series resistance, inverse pressure scaling, single-step storage, symmetry, CSV validation and 1D displacement |
+| Independent tests | 29 passed, including two-axis pressure, series resistance, inverse pressure scaling, single-step storage, symmetry, CSV validation and 1D displacement |
 | v0.2 regression with original controls | All 1,295 records reproduced for oil, water, running peak and recovery, within 10⁻⁶ in each recorded unit |
-| Worst absolute phase residual over 35 reference plans | 2.49 × 10⁻⁸ rm³, below the 10⁻⁵ rm³ gate |
-| Worst local pressure-equation imbalance | 1.20 × 10⁻¹¹ rm³/day or less |
-| Time refinement over all plans | Maximum oil difference 0.0792%, maximum peak difference 1.042 bar. No change to the 350-bar classification or highest-margin feasible plan |
+| Worst absolute phase residual over 35 reference plans | 2.64 × 10⁻⁸ rm³, below the 10⁻⁵ rm³ gate |
+| Worst local pressure-equation imbalance | 7.11 × 10⁻¹² rm³/day or less |
+| Time refinement over all plans | Maximum oil difference 0.0752%, maximum peak difference 2.349 bar. No change to the 350-bar classification or highest-margin feasible plan |
 
 An initial test with pressure updates every ten days from the start differed by up to 9.24 bar from five-day updates. That exceeded the 5-bar tolerance. The current tighter startup schedule resolves the early pressure rise more closely. The comparison now halves both time intervals and the transport safety factor (0.25 days, then 5 days, factor 0.325). The oil tolerance is 2% relative to the finer run. The peak tolerance stays at 5 bar. See [all comparisons](results/refinement.csv) and [test log](results/checks.txt).
 
-The v0.2 fixture comes from the archived project history.csv. It checks compatibility. Rock sensitivity comparisons use the improved time controls throughout. The time study estimates sensitivity to the chosen updates. Spatial convergence of the full 2D solution, external simulator agreement and field performance remain unverified.
+The v0.2 fixture comes from the archived project history.csv. It checks compatibility. Rock sensitivity comparisons use the improved time controls throughout. The time study estimates sensitivity to the chosen updates. Spatial convergence, the remaining Egg ensemble and field performance remain unverified.
 
 The 36 reporting intervals each last 30 days. At interval end day t, cash flow = 300 × oil − 9 × water injected − 12 × produced water, in USD using interval volumes at reservoir conditions. Discount by (1 + 0.10)^(t/365). These are assumed net values per rm³, not quoted prices per stock-tank barrel. Capital cost, taxes, fixed costs and terminal value are excluded. The objective is discounted operating margin. There is no shut-in option. The pressure constraint is checked at pressure solves.
 
@@ -202,7 +210,7 @@ The 36 reporting intervals each last 30 days. At interval end day t, cash flow =
 
 ## Next research gates
 
-1. Add capillary pressure, Peaceman well indices and well control switching. Compare rate, pressure, cumulative production, breakthrough and mass residuals against an equivalent OPM Flow deck. Predefine tolerances before examining differences. Then use the standard 3D Egg Model. The current synthetic case is not Egg.
+1. Test spatial convergence and add capillarity and well control switching. The 2D planner retains fixed pressure cells. The 3D Egg extension uses Peaceman well indices and fixed controls.
 2. Use multiple realizations. Split by geology before generating training and evaluation windows. Compare an inexpensive reduced-order baseline against an FNO or graph surrogate. Report field errors, breakthrough error, mass residuals, held-out inference time and quantile calibration. Define empirical percentiles and petroleum exceedance labels separately.
 3. Optimize time-dependent schedules under uncertainty, including injection constraints, production limits, BHP, water handling, capital costs and shut-in choices. Re-simulate proposed optima on held-out realizations. A closed-loop claim also requires measurement updates and repeat optimization.
 4. Use Volve or Norne as a separate field study after verifying pressure, PVT, well histories, injection allocation and redistribution rights. No field data are distributed here.

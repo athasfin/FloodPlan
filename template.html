@@ -93,6 +93,7 @@ footer{padding:5px 0 36px;font-size:12px;color:var(--dim)}
 <label>Peak cell limit · bar<input type="number" id="limit" value="350" min="0" max="1000"></label>
 <button class="primary" id="best">Apply best feasible plan</button></div>
 <div id="status" aria-live="polite"></div>
+<p style="margin-top:10px"><span id="peer"></span> <a id="inspect" href="#validation">Compare this plan with OPM Flow ↓</a></p>
 <details><summary>Economic assumptions · USD per reservoir m³</summary>
 <div class="controls"><label>Oil value<input id="price" type="number" value="300" min="0" max="10000"></label><label>Water injection cost<input id="inj" type="number" value="9" min="0" max="10000"></label><label>Water disposal cost<input id="cost" type="number" value="12" min="0" max="10000"></label><label>Annual discount · %<input id="discount" type="number" value="10" min="0" max="100"></label></div>
 <p>Operating margin is discounted every 30 days. Excludes capital, tax and fixed costs. No shut-in alternative is included. The base plan injects 300 m³/day equally.</p></details></section>
@@ -111,8 +112,7 @@ footer{padding:5px 0 36px;font-size:12px;color:var(--dim)}
 <h2>How closely do the simulators agree?</h2></div>
 <select id="testcase" aria-label="Validation case">
 <option value="egg">Egg · 7 layers</option><option value="fine">Egg · finer time steps</option>
-<option value="300_50">2D · 300 m³/day · 50% north</option><option value="400_50">2D · 400 m³/day · 50% north</option>
-<option value="400_60">2D · 400 m³/day · 60% north</option></select></div>
+</select></div>
 <p id="testnote"></p>
 <div class="validation-grid"><div>
 <div class="row"><div class="legend"><b>━━ FloodPlan</b> &nbsp; <span>┅┅ OPM Flow</span></div>
@@ -124,7 +124,7 @@ footer{padding:5px 0 36px;font-size:12px;color:var(--dim)}
 <div><div id="readout"></div><p id="arrival"></p><p id="verdict"></p></div></div>
 <details><summary>Inspect the full comparison and tolerances</summary>
 <div class="scroll"><table><thead><tr><th>Measure</th><th>Observed</th><th>Limit</th><th>Result</th></tr></thead><tbody id="checks"></tbody></table></div>
-<p>Breakthrough means the first 30-day interval above 1% field water cut. The limits are project screening criteria. See the <a href="https://github.com/athasfin/FloodPlan/blob/main/benchmark/README.md">method, assumptions and run records</a> and <a href="https://github.com/athasfin/FloodPlan/tree/main/results/validation">paired CSV files</a>.</p></details>
+<p>Breakthrough means the first 30-day interval above 1% field water cut. The pass counts use the original 350-bar screen regardless of edits to the planner. The limits are project screening criteria. See the <a href="https://github.com/athasfin/FloodPlan/blob/main/benchmark/README.md">method, assumptions and run records</a> and <a href="https://github.com/athasfin/FloodPlan/tree/main/results/validation">paired CSV files</a>.</p></details>
 </section>
 <section class="box" id="rock"><div class="row"><h2>What changes with the rock?</h2><select id="caseRate" aria-label="Sensitivity injection rate"><option value="400">400 m³/day</option><option value="300">300 m³/day</option></select></div>
 <p>Fixed 50/50 split, identical east–west permeability and total pore volume. Compare one change at a time. The last row uses the planning grid.</p>
@@ -209,6 +209,12 @@ function render(){
  let cumulative=0;
  const trends=[history.map(r=>cumulative+=30*(price*r.qo-inj*selected.rate-cost*r.qw)/(1+d)**(r.day/365)),history.map(r=>r.oil),history.map(r=>r.wc),history.map(r=>Math.max(...r.p))];
  let index=0;
+ const caseKey=selected.rate+'_'+Math.round(selected.north*100);
+ const peerPeak=validation[caseKey].opm.at(-1)[4];
+ const agree=(peerPeak<=lim)===selected.ok;
+ $('peer').className=agree?'legend':'bad';
+ $('peer').textContent='OPM Flow peak for this plan · '+num(peerPeak,2)+' bar. '+(agree?'Both simulators agree at this limit.':'The simulators disagree at this limit. Review before using this ranking.');
+ $('inspect').onclick=()=>{$('testcase').value=caseKey;caseChanged()};
  const card=(l,v,s,c='')=>'<div class="box '+c+'"><small>'+l+'</small><b>'+v+'</b><p class="subtitle">'+s+'</p>'+spark(trends[index],index++)+'</div>';
  $('kpi').innerHTML=card('Discounted margin',money(selected.margin),money(selected.margin-base.margin)+' vs base','accent')+card('Oil recovered',num(z.oil)+' m³',pct(z.rf)+' of initial oil')+card('Final water cut',pct(z.wc),num(z.qw,1)+' m³/day water')+card('Peak pressure',num(z.peak,1)+' bar',num(lim-z.peak,1)+' bar headroom',selected.ok?'':'bad');
  $('ranking').innerHTML=ranked.map((m,i)=>'<tr class="'+(m===selected?'active':'')+'"><td><button data-i="'+i+'">'+(m===selected?'Selected':'View')+'</button></td><td>'+m.rate+'</td><td>'+Math.round(m.north*100)+'%</td><td>'+num(last(m).peak,1)+'</td><td>'+num(last(m).oil)+'</td><td>'+pct(last(m).rf)+'</td><td>'+money(m.margin)+'</td><td class="'+(m.ok?'good':'bad')+'">'+(m.ok?'Pass':'Over')+'</td></tr>').join('');
@@ -271,6 +277,11 @@ $('export').onclick=()=>{
  const csv=['rate_m3d,north_fraction,peak_bar,oil_m3,water_m3,recovery_fraction,margin_usd,feasible,limit_bar,oil_value,injection_cost,disposal_cost,annual_discount_pct',...ranked.map(m=>[m.rate,m.north,last(m).peak,last(m).oil,last(m).water,last(m).rf,m.margin,m.ok,...['limit','price','inj','cost','discount'].map(read)].join(','))].join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='FloodPlan_ranking.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 const validation=__BENCHMARK__;
+$('testcase').innerHTML=Object.keys(validation).map(key=>{
+ const [rate,share]=key.split('_');
+ const name=key==='egg'?'Egg · 7 layers':key==='fine'?'Egg · finer time steps':'2D · '+rate+' m³/day · '+share+'% north';
+ return '<option value="'+key+'">'+name+'</option>';
+}).join('');
 const labels={
  final_oil_relative_pct:'Final oil error (%)',final_water_relative_pct:'Final water error (%)',
  injection_relative_pct:'Final injection error (%)',first_1pct_water_cut_difference_days:'Breakthrough difference (days)',

@@ -1,0 +1,1391 @@
+{
+  "egg": {
+    "final_oil_relative_pct": {
+      "value": 0.41013582131206316,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.11350392822979671,
+      "limit": 5,
+      "passed": true
+    },
+    "field_oil_rmse_over_injection_pct": {
+      "value": 0.5947624546562459,
+      "limit": 5,
+      "passed": true
+    },
+    "field_water_rmse_over_injection_pct": {
+      "value": 0.5990090320840645,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "field_pressure_mae_bar": {
+      "value": 0.17143645095000484,
+      "limit": 1,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "worst_well_oil_rmse_over_reference_peak_pct": {
+      "value": 1.4940033377726172,
+      "limit": 15,
+      "passed": true
+    },
+    "injector_bhp_mae_bar": {
+      "value": 0.09540574386875166,
+      "limit": 2,
+      "passed": true
+    }
+  },
+  "fine": {
+    "final_oil_relative_pct": {
+      "value": 0.39629284317237445,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.10967111573817467,
+      "limit": 5,
+      "passed": true
+    },
+    "field_oil_rmse_over_injection_pct": {
+      "value": 0.6026809312164394,
+      "limit": 5,
+      "passed": true
+    },
+    "field_water_rmse_over_injection_pct": {
+      "value": 0.6070725434088113,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "field_pressure_mae_bar": {
+      "value": 0.17462010072500314,
+      "limit": 1,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "worst_well_oil_rmse_over_reference_peak_pct": {
+      "value": 1.5220188124521605,
+      "limit": 15,
+      "passed": true
+    },
+    "injector_bhp_mae_bar": {
+      "value": 0.09843000833437596,
+      "limit": 2,
+      "passed": true
+    }
+  },
+  "200_20": {
+    "final_oil_relative_pct": {
+      "value": 0.13794911653244313,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.5586655432111232,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.33978258700000197,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.2414302867481858,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "200_30": {
+    "final_oil_relative_pct": {
+      "value": 0.14447323187474215,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.5561764893528554,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.1749469459999773,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.23457622227744662,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "200_40": {
+    "final_oil_relative_pct": {
+      "value": 0.15379599603455585,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.5464884966570049,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.11665036900001269,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.24303161917117483,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "200_50": {
+    "final_oil_relative_pct": {
+      "value": 0.14874606307944127,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.47168389237504105,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.08471702599996433,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.23032281721946052,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "200_60": {
+    "final_oil_relative_pct": {
+      "value": 0.13622436358564638,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.3733343417165025,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.08426542300003348,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.23963658429025914,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 30.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "200_70": {
+    "final_oil_relative_pct": {
+      "value": 0.11906894841873239,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.2818405600075846,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.036305253000023185,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.26066973036027186,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 30.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "200_80": {
+    "final_oil_relative_pct": {
+      "value": 0.09767527662039033,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.20068290131325384,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.052371834000012996,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.29149859530001,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "300_20": {
+    "final_oil_relative_pct": {
+      "value": 0.12513386170964758,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.20195960320582573,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.8450452050000195,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.24460738152256553,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 30.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "300_30": {
+    "final_oil_relative_pct": {
+      "value": 0.13262080767599826,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.2102771095482736,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.5354952870000034,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.2512112553477237,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "300_40": {
+    "final_oil_relative_pct": {
+      "value": 0.14127296559234281,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.21720307559497387,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.31174130099998365,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.24722228631508708,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "300_50": {
+    "final_oil_relative_pct": {
+      "value": 0.14589145006327353,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.2141865355817174,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.18117484300000797,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.239758410819121,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "300_60": {
+    "final_oil_relative_pct": {
+      "value": 0.15065173815915767,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.2066995322484777,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.12157450700004802,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.2788425634333004,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "300_70": {
+    "final_oil_relative_pct": {
+      "value": 0.15512672138831007,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.19623946798682512,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.10513776499999494,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.2966729619449552,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "300_80": {
+    "final_oil_relative_pct": {
+      "value": 0.15817402558671034,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.1862415190372113,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.13334182899995994,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.31640375587322617,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "400_20": {
+    "final_oil_relative_pct": {
+      "value": 0.09858018547534986,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.09733229069998073,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 1.4314466540000126,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.26893979668948265,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "400_30": {
+    "final_oil_relative_pct": {
+      "value": 0.10321104895598676,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.10113108232276957,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.26622791100004406,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.26886813054194736,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "400_40": {
+    "final_oil_relative_pct": {
+      "value": 0.11279552791618741,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.10875085979036303,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.8453569150000249,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.28184012487859894,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "400_50": {
+    "final_oil_relative_pct": {
+      "value": 0.12163309613439921,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.114211433866096,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.3161665659999926,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.25918334984072927,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "400_60": {
+    "final_oil_relative_pct": {
+      "value": 0.12995716875956465,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.11720167022750694,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.3585851050000315,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.26030965455612537,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 30.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "400_70": {
+    "final_oil_relative_pct": {
+      "value": 0.14002293751347317,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.11942008285202865,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.12446345399996517,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.32182030613367296,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "400_80": {
+    "final_oil_relative_pct": {
+      "value": 0.16291131260743885,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.1315489970017958,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.3251980109999977,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.33656964145892593,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "500_20": {
+    "final_oil_relative_pct": {
+      "value": 0.07893175901925176,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.05600994635940326,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 3.485121451999987,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.27836570191956306,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "500_30": {
+    "final_oil_relative_pct": {
+      "value": 0.081253789264224,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.05740231978408339,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 2.776601244999995,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.2983758802796066,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "500_40": {
+    "final_oil_relative_pct": {
+      "value": 0.0881200347155442,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.06160771338764581,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.7634679440000127,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.2722051793443723,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "500_50": {
+    "final_oil_relative_pct": {
+      "value": 0.09303106754587898,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.06386125513306862,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.6822821039999667,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.2706136518290997,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "500_60": {
+    "final_oil_relative_pct": {
+      "value": 0.10103213886130114,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.06743443674954719,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.33530543599999874,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.2875900384482881,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "500_70": {
+    "final_oil_relative_pct": {
+      "value": 0.11205401670084658,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.07181916889267281,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.19207521099997393,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.3527850021830665,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "500_80": {
+    "final_oil_relative_pct": {
+      "value": 0.14425173060872432,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.08824582697992689,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.2023781859999758,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.3119998272192271,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 30.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "600_20": {
+    "final_oil_relative_pct": {
+      "value": 0.06571628999225698,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.03639356160907159,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.8664552069999445,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.3086241067535941,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "600_30": {
+    "final_oil_relative_pct": {
+      "value": 0.06595871769334849,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.03642649128818842,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 2.5461939979999215,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.2969765040084516,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "600_40": {
+    "final_oil_relative_pct": {
+      "value": 0.06986686457726154,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.03827988871170085,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 3.3472769620000236,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.29178389678102024,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "600_50": {
+    "final_oil_relative_pct": {
+      "value": 0.07312878334657658,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.039524021415060506,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.7533961870000212,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.2825480970169314,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "600_60": {
+    "final_oil_relative_pct": {
+      "value": 0.0778307203299633,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.04115224283001151,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.8427392349999536,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.287938867694478,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "600_70": {
+    "final_oil_relative_pct": {
+      "value": 0.08486469492323678,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.04344365317464627,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.31912469700000656,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.35614673095855554,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  },
+  "600_80": {
+    "final_oil_relative_pct": {
+      "value": 0.11884357215241614,
+      "limit": 5,
+      "passed": true
+    },
+    "final_water_relative_pct": {
+      "value": 0.05850317391565829,
+      "limit": 5,
+      "passed": true
+    },
+    "injection_relative_pct": {
+      "value": 0.0,
+      "limit": 0.5,
+      "passed": true
+    },
+    "peak_injector_cell_pressure_difference_bar": {
+      "value": 0.8063262109999982,
+      "limit": 5,
+      "passed": true
+    },
+    "oil_rate_rmse_over_injection_pct": {
+      "value": 0.36141818703738704,
+      "limit": 5,
+      "passed": true
+    },
+    "first_1pct_water_cut_difference_days": {
+      "value": 0.0,
+      "limit": 60,
+      "passed": true
+    },
+    "same_350_bar_classification": {
+      "value": true,
+      "limit": true,
+      "passed": true
+    }
+  }
+}

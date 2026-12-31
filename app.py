@@ -11,7 +11,7 @@ from floodplan.sim.analytical import welge
 ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title='FloodPlan',layout='wide')
 mode=st.sidebar.radio('Workspace',['Planning','Custom grid','Oil tank','Gas tank','Well diagnostics','Line displacement'])
-st.sidebar.caption('Synthetic examples • v0.3.1 • research prototype')
+st.sidebar.caption('Synthetic examples • v0.4.0 • research prototype')
 if mode=='Planning':
     components.html((ROOT/'FloodPlan.html').read_text(encoding='utf-8'),height=2100,scrolling=True)
     st.stop()
@@ -24,8 +24,8 @@ if mode=='Custom grid':
     st.caption('Run one independent 1,080-day plan. Use 315 cells with 1-based row and column, mD and porosity as a fraction.')
     st.download_button('Download grid template',sample,'rock.csv')
     upload = st.file_uploader('Custom grid or leave blank for the reference case',type='csv')
-    rate = st.number_input('Total injection, rm³/day',min_value=1.,max_value=10000.,value=400.)
-    north = st.number_input('North share, %',min_value=0.,max_value=100.,value=60.)
+    rate = st.number_input('Total injection, rm³/day',min_value=1.,max_value=10000.,value=300.)
+    north = st.number_input('North share, %',min_value=0.,max_value=100.,value=40.)
     try:
         data = upload.getvalue() if upload is not None else sample
         rock = RockGrid.read(StringIO(data.decode('utf-8-sig')))

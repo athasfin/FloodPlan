@@ -1,5 +1,6 @@
 """Pair reports by their exact dates. Refuse invalid, missing or misaligned data."""
 from pathlib import Path
+from .planning import CASES
 import json
 import numpy as np
 
@@ -68,12 +69,14 @@ def load(file):
 def report():
     a,b,c = [load(f'egg_{x}.csv') for x in ('floodplan','opm','fine')]
     pa,pb = [load(f'plans_{x}.csv') for x in ('floodplan','opm')]
-    if not np.array_equal(pa[:,:3],pb[:,:3]) or pa.shape!=(108,7):
+    if not np.array_equal(pa[:,:3],pb[:,:3]) or pa.shape!=(36*len(CASES),7):
         raise ValueError('Unpaired planning data')
     result = {'egg':metrics(a,b),'fine':metrics(c,b)}
-    for start in (0,36,72):
+    for start in range(0,len(pa),36):
         part=slice(start,start+36)
-        rate,share=pa[start,:2].astype(int)
+        rate,share=CASES[start//36]
+        if not np.all(pa[part,:2]==[rate,share]):
+            raise ValueError('Wrong control ordering')
         result[f'{rate}_{share}']=metrics(pa[part,2:],pb[part,2:],False)
     return result
 

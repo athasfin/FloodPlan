@@ -5,7 +5,7 @@ from .score import load, report, breakthrough
 def bundle():
     checks = report()
     data = {}
-    for key in ('egg','fine','300_50','400_50','400_60'):
+    for key in checks:
         if key in ('egg','fine'):
             a = load('egg_'+('floodplan' if key=='egg' else 'fine')+'.csv')
             b = load('egg_opm.csv')

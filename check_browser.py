@@ -21,14 +21,24 @@ def check(browser, width, live):
         assert page.url == LIVE_URL
         assert response.body() == html.read_bytes(), "Live and committed dashboards differ"
         print(f"HTTP 200, exact match to FloodPlan.html at {page.url}")
-    expect(page.locator("#status")).to_contain_text("16 of 35 feasible")
+    expect(page.locator("#status")).to_contain_text("15 of 35 feasible")
     expect(page.locator("#map rect")).to_have_count(315)
     expect(page.locator("#kpi .spark")).to_have_count(4)
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-    page.locator("#split").select_option("50")
+    expect(page.locator("#testcase option")).to_have_count(37)
+    expect(page.locator("#verdict")).to_contain_text("9 of 9")
+    page.locator("#observable").select_option("7")
+    expect(page.locator("#readout")).to_contain_text("401.29")
+    page.locator("#compareday").press("Home")
+    expect(page.locator("#when")).to_contain_text("day 30")
+    page.locator("#rate").select_option("400")
+    page.locator("#split").select_option("60")
+    page.locator("#inspect").click()
+    expect(page.locator("#testcase")).to_have_value("400_60")
+    expect(page.locator("#peer")).to_contain_text("350.60 bar")
     expect(page.locator("#status")).to_contain_text("Over pressure limit")
     page.locator("#best").click()
-    expect(page.locator("#split")).to_have_value("60")
+    expect(page.locator("#split")).to_have_value("40")
     expect(page.locator("#status")).to_contain_text("Within pressure limit")
     page.locator("#play").click()
     expect(page.locator("#time")).not_to_have_value("36")
@@ -43,7 +53,7 @@ def check(browser, width, live):
     expect(page.locator("#best")).to_be_disabled()
     page.locator("#reset").click()
     expect(page.locator("#time")).to_have_value("36")
-    expect(page.locator("#split")).to_have_value("60")
+    expect(page.locator("#split")).to_have_value("40")
     for i in range(9):
         page.locator("#experiment").select_option(str(i))
         expect(page.locator("#labplot svg")).to_have_count(1)
@@ -57,8 +67,8 @@ def check(browser, width, live):
     with event.value.path().open() as f:
         table = list(csv.DictReader(f))
     assert len(table) == 35
-    assert table[0]["rate_m3d"] == "400" and table[0]["north_fraction"] == "0.6"
-    assert sum(r["feasible"] == "true" for r in table) == 16
+    assert table[0]["rate_m3d"] == "300" and table[0]["north_fraction"] == "0.4"
+    assert sum(r["feasible"] == "true" for r in table) == 15
     assert not errors, errors
     mode = "Live" if live else "Offline"
     print(f"{mode} dashboard passed at {width} px")

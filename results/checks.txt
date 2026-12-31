@@ -1,3 +1,10 @@
+test_bad_report (test_benchmark.BenchmarkTests.test_bad_report) ... ok
+test_comparison_matches_planning_data (test_benchmark.BenchmarkTests.test_comparison_matches_planning_data) ... ok
+test_deck (test_benchmark.BenchmarkTests.test_deck) ... ok
+test_egg_mass_and_dates (test_benchmark.BenchmarkTests.test_egg_mass_and_dates) ... ok
+test_phase_table (test_benchmark.BenchmarkTests.test_phase_table) ... ok
+test_recompute_scores (test_benchmark.BenchmarkTests.test_recompute_scores) ... ok
+test_upstream_flux (test_benchmark.BenchmarkTests.test_upstream_flux) ... ok
 test_corey (test_model.Checks.test_corey) ... ok
 test_grid_of_plans (test_model.Checks.test_grid_of_plans) ... ok
 test_invalid (test_model.Checks.test_invalid) ... ok
@@ -22,9 +29,9 @@ test_one_explicit_step (test_rock.Storage.test_one_explicit_step) ... ok
 test_rock_factorial (test_rock.Storage.test_rock_factorial) ... ok
 
 ----------------------------------------------------------------------
-Ran 22 tests in 7.261s
+Ran 29 tests in 9.875s
 
 OK
-Plan(rate=300, north=0.5) coarse/fine oil 194008.32 193892.47 peak 325.3 325.42 discounted margins 48755513 48722388
-Plan(rate=400, north=0.5) coarse/fine oil 210324.63 210223.13 peak 366.95 367.17 discounted margins 52093738 52061959
-Plan(rate=500, north=0.7) coarse/fine oil 212082.97 211985.54 peak 358.1 358.23 discounted margins 51000454 50967024
+Plan(rate=300, north=0.5) coarse/fine oil 193037.64 192924.85 peak 328.66 328.72 discounted margins 48487669 48455351
+Plan(rate=400, north=0.5) coarse/fine oil 209523.51 209426.37 peak 371.48 371.61 discounted margins 51858588 51828018
+Plan(rate=500, north=0.7) coarse/fine oil 211206.34 211113.52 peak 361.42 361.48 discounted margins 50733660 50701528

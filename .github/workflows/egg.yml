@@ -1,8 +1,6 @@
 name: Egg benchmark
 on:
   workflow_dispatch:
-  push:
-    branches: [week3-validation]
 permissions:
   contents: read
 jobs:
@@ -13,10 +11,10 @@ jobs:
       OMP_NUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Check published Egg inputs
@@ -36,8 +34,12 @@ jobs:
           tail -30 flow.log
           ls -l
           python ../../benchmark/summary.py STANDARD
+      - name: Recompute both FloodPlan grids and check tolerances
+        run: python -m benchmark.assemble
       - uses: actions/upload-artifact@v4
         with:
           name: opm-summaries
-          path: private/*/summary.csv
+          path: |
+            private/*/summary.csv
+            results/validation/
           if-no-files-found: error
