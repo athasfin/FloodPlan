@@ -1,0 +1,27 @@
+name: Paired simulator timing
+on:
+  push:
+    branches: [week5-timing]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  timing:
+    strategy:
+      matrix:
+        position: [0, 1, 2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0
+      - run: python -m floodplan.surrogate.proxy
+      - run: python -m floodplan.surrogate.timing ${{ matrix.position }}
