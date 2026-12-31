@@ -73,10 +73,14 @@ td button{padding:4px 11px}
 footer{padding:5px 0 36px;font-size:12px;color:var(--dim)}
 @media(max-width:900px){.grid{grid-template-columns:1fr;gap:0}.kpis,.controls{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}.top{gap:14px}nav{order:3;width:100%;gap:18px;overflow:auto;flex-wrap:nowrap}.box{padding:14px}.kpis .box{padding:12px}.intro{padding:20px 0}#contours{opacity:.26}.kpis small{font-size:11px}}
 @media(max-width:490px){.badge{font-size:9px}.controls{grid-template-columns:1fr;gap:10px}.kpis .box{padding:10px 10px 2px}.kpis b{font-size:19px}.brand{font-size:19px}.row select{min-width:0}.spark{height:24px}.entry{font-size:12px}.top{gap:10px}nav{font-size:12px;gap:14px}}
+.validation-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:center;margin:20px 0 12px}
+#validation p{margin-top:10px}#readout{background:#091525;padding:16px;border-radius:12px}
+#overlay{margin-top:8px}
+@media(max-width:820px){.validation-grid{grid-template-columns:minmax(0,1fr)}nav{flex-wrap:wrap}}
 </style>
 <header><div class="top">
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linejoin="round"><path stroke="#57e9da" d="M2 12 20 3 38 12 20 21Z"/><path stroke="#71c4ff" d="m2 20 18 9 18-9"/><path stroke="#a393ff" d="m2 28 18 9 18-9"/></svg>FloodPlan</div>
-<nav><a href="#maps">Simulation</a><a href="#rock">Geology</a><a href="#plans">Ranking</a><a href="#diagnostics">Diagnostics</a></nav>
+<nav><a href="#maps">Simulation</a><a href="#validation">Validation</a><a href="#rock">Geology</a><a href="#plans">Ranking</a><a href="#diagnostics">Diagnostics</a></nav>
 <span class="badge">Synthetic case</span></div></header>
 <main>
 <div class="intro row">
@@ -102,6 +106,26 @@ footer{padding:5px 0 36px;font-size:12px;color:var(--dim)}
 <section class="box"><div class="row"><h2>Production profile</h2><select id="metric" aria-label="Production metric"><option value="qo">Oil · m³/day</option><option value="wc">Water cut · %</option><option value="oil">Cumulative oil · m³</option></select></div>
 <div id="chart"></div><div class="legend"><b>━━ Selected</b> &nbsp; <span>┅┅ Base plan</span> &nbsp; · &nbsp; 30-day reporting periods</div>
 <div class="balance" style="margin-top:16px"><div class="row"><h2>Material balance</h2><small id="stamp"></small></div><div id="numbers"></div></div></section></div>
+<section class="box" id="validation">
+<div class="row"><div><small class="eyebrow">External benchmark &nbsp; / &nbsp; OPM Flow 2026.10</small>
+<h2>How closely do the simulators agree?</h2></div>
+<select id="testcase" aria-label="Validation case">
+<option value="egg">Egg · 7 layers</option><option value="fine">Egg · finer time steps</option>
+<option value="300_50">2D · 300 m³/day · 50% north</option><option value="400_50">2D · 400 m³/day · 50% north</option>
+<option value="400_60">2D · 400 m³/day · 60% north</option></select></div>
+<p id="testnote"></p>
+<div class="validation-grid"><div>
+<div class="row"><div class="legend"><b>━━ FloodPlan</b> &nbsp; <span>┅┅ OPM Flow</span></div>
+<select id="observable" aria-label="Validation variable"></select></div>
+<div id="overlay"></div>
+<label for="compareday" id="when"></label>
+<input type="range" id="compareday" min="0" value="119" max="119" step="1">
+</div>
+<div><div id="readout"></div><p id="arrival"></p><p id="verdict"></p></div></div>
+<details><summary>Inspect the full comparison and tolerances</summary>
+<div class="scroll"><table><thead><tr><th>Measure</th><th>Observed</th><th>Limit</th><th>Result</th></tr></thead><tbody id="checks"></tbody></table></div>
+<p>Breakthrough means the first 30-day interval above 1% field water cut. The limits are project screening criteria. See the <a href="https://github.com/athasfin/FloodPlan/blob/main/benchmark/README.md">method, assumptions and run records</a> and <a href="https://github.com/athasfin/FloodPlan/tree/main/results/validation">paired CSV files</a>.</p></details>
+</section>
 <section class="box" id="rock"><div class="row"><h2>What changes with the rock?</h2><select id="caseRate" aria-label="Sensitivity injection rate"><option value="400">400 m³/day</option><option value="300">300 m³/day</option></select></div>
 <p>Fixed 50/50 split, identical east–west permeability and total pore volume. Compare one change at a time. The last row uses the planning grid.</p>
 <div class="scroll"><table><thead><tr><th>Permeability</th><th>Porosity</th><th>Peak bar</th><th>Oil m³</th><th>Recovery</th><th>Water cut &gt;1%</th></tr></thead><tbody id="cases"></tbody></table></div>
@@ -115,7 +139,7 @@ footer{padding:5px 0 36px;font-size:12px;color:var(--dim)}
 <details><summary>Model, constraints and interpretation</summary><p>Oil and water are incompressible. Two production cells are held at 200 bar. The two injection cells share a fixed total rate. Closed boundaries force total liquid production to equal injection, so voidage replacement is one by construction. No gravity, capillary pressure, gas or wellbore pressure losses.</p>
 <p>Python solved two-point finite-volume pressure and upstream water transport for each plan. Map values are rounded snapshots. The pressure test uses the largest computed cell pressure over all pressure solves. This illustrative threshold is not a fracture limit. Economic edits re-rank existing simulations. There is no continuous search or field calibration.</p>
 <p>Water residual = injected − produced water − increase in stored water. Oil residual = initial oil − remaining oil − produced oil. The reported error is the largest absolute phase residual at transport steps and reporting dates so far. A small error confirms conservation only.</p></details></section>
-<footer>FloodPlan v0.3.1 · Educational screening only &nbsp; · &nbsp; <a href="https://www.sintef.no/projectweb/mrst/modules/incomp/">SINTEF flow methods</a> &nbsp; · &nbsp; <a href="https://opm-project.org/wp-content/uploads/2023/06/OPM_Flow_Reference_Manual_2023-04_Rev-0_Reduced.pdf#page=761">OPM Corey curves</a></footer>
+<footer>FloodPlan v0.4.0 · Educational screening only &nbsp; · &nbsp; <a href="https://www.sintef.no/projectweb/mrst/modules/incomp/">SINTEF flow methods</a> &nbsp; · &nbsp; <a href="https://opm-project.org/wp-content/uploads/2023/06/OPM_Flow_Reference_Manual_2023-04_Rev-0_Reduced.pdf#page=761">OPM Corey curves</a></footer>
 </main>
 <script>
 const D=__DATA__;
@@ -246,6 +270,62 @@ for(const id of ['price','inj','cost','discount','limit']){$(id).onchange=()=>{$
 $('export').onclick=()=>{
  const csv=['rate_m3d,north_fraction,peak_bar,oil_m3,water_m3,recovery_fraction,margin_usd,feasible,limit_bar,oil_value,injection_cost,disposal_cost,annual_discount_pct',...ranked.map(m=>[m.rate,m.north,last(m).peak,last(m).oil,last(m).water,last(m).rf,m.margin,m.ok,...['limit','price','inj','cost','discount'].map(read)].join(','))].join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='FloodPlan_ranking.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-function reset(){pause();$('caseRate').value=400;compare();for(const id of ['price','inj','cost','discount','limit','time'])$(id).value=$(id).defaultValue;$('layer').value='sw';$('metric').value='qo';$('experiment').value=0;choose(base);choose(ranked[0])}
+const validation=__BENCHMARK__;
+const labels={
+ final_oil_relative_pct:'Final oil error (%)',final_water_relative_pct:'Final water error (%)',
+ injection_relative_pct:'Final injection error (%)',first_1pct_water_cut_difference_days:'Breakthrough difference (days)',
+ field_pressure_mae_bar:'Field pressure MAE (bar)',injector_bhp_mae_bar:'Injector BHP MAE (bar)',
+ field_oil_rmse_over_injection_pct:'Oil rate RMSE / injection (%)',
+ field_water_rmse_over_injection_pct:'Water rate RMSE / injection (%)',
+ worst_well_oil_rmse_over_reference_peak_pct:'Worst producer RMSE / peak (%)',
+ peak_injector_cell_pressure_difference_bar:'Peak cell pressure difference (bar)',
+ oil_rate_rmse_over_injection_pct:'Oil rate RMSE / injection (%)',
+ same_350_bar_classification:'Same 350-bar decision'
+};
+function caseChanged(){
+ const key=$('testcase').value, data=validation[key], egg=data.model[0].length===20;
+ const metrics=['Day','Oil produced · m³','Water produced · m³','Water injected · m³'];
+ if(egg){
+  metrics.push('Oil rate · m³/day','Water rate · m³/day','Injection · m³/day','Mean pressure · bar');
+  for(let n=1;n<=8;n++)metrics.push('Injector '+n+' BHP · bar');
+  for(let n=1;n<=4;n++)metrics.push('Producer '+n+' oil · m³/day');
+ }else metrics.push('Peak pressure to date · bar');
+ $('observable').innerHTML=metrics.map((v,i)=>i?'<option value="'+i+'">'+v+'</option>':'').join('');
+ $('observable').value=1;
+ $('compareday').max=data.model.length-1;
+ $('compareday').value=data.model.length-1;
+ $('testnote').textContent=egg?'One reconstructed Egg realization · 18,553 active cells · 8 injectors · 4 producers · 3,600 days.':'Fixed planning case · 315 cells · 2 injectors · 2 producers · 1,080 days. Independent of the controls above.';
+ const rows=Object.entries(data.checks), passed=rows.filter(([k,v])=>v.passed).length;
+ const display=x=>typeof x==='boolean'?(x?'Yes':'No'):Number(x.toFixed(4));
+ $('checks').innerHTML=rows.map(([k,r])=>'<tr><td>'+labels[k]+'</td><td>'+display(r.value)+'</td><td>'+display(r.limit)+'</td><td class="'+(r.passed?'good':'bad')+'">'+(r.passed?'Pass':'Review')+'</td></tr>').join('');
+ $('verdict').className=passed===rows.length?'good':'bad';
+ $('verdict').textContent=passed+' of '+rows.length+' checks passed for this case.';
+ $('arrival').textContent='First interval above 1% water cut · FloodPlan day '+data.bt[0]+' / OPM day '+data.bt[1]+'.';
+ comparePlot();
+}
+function comparePlot(){
+ const d=validation[$('testcase').value],j=+$('observable').value,k=+$('compareday').value;
+ const series=[d.model,d.opm],all=series.flatMap(a=>a.map(r=>r[j]));
+ const lo=Math.min(...all),hi=Math.max(...all),span=Math.max(hi-lo,1e-8);
+ const x=i=>86+538*i/(d.model.length-1),y=v=>211-187*(v-lo)/span;
+ let html='';
+ for(let i=0;i<5;i++){
+  const v=lo+span*i/4;
+  html+='<path d="M86 '+y(v)+'H624" stroke="#30415b"/><text x="80" y="'+(y(v)+4)+'" text-anchor="end">'+num(v,span<10?2:0)+'</text><text x="'+(86+538*i/4)+'" y="235" text-anchor="middle">'+num(d.model.at(-1)[0]*i/4)+'</text>';
+ }
+ html+='<path d="M'+x(k)+' 17V213" stroke="#bac9db" stroke-dasharray="2 4"/><text x="355" y="258" text-anchor="middle">Days</text>';
+ series.forEach((a,i)=>{
+  const color=i?'#b1a2ff':'#59e8db';
+  html+='<polyline points="'+a.map((r,n)=>x(n)+','+y(r[j])).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+(i?2.5:3.5)+'" stroke-dasharray="'+(i?'6 5':'none')+'"/><circle cx="'+x(k)+'" cy="'+y(a[k][j])+'" r="'+(i?3:6)+'" fill="'+color+'"/>';
+ });
+ $('overlay').innerHTML='<svg viewBox="0 0 650 270" font-size="13" fill="#c8daef" aria-label="Paired 30-day histories">'+html+'</svg>';
+ const a=d.model[k][j],b=d.opm[k][j];
+ $('when').textContent='Report at day '+num(d.model[k][0])+' · drag to compare dates';
+ $('readout').innerHTML=[['FloodPlan',num(a,2)],['OPM Flow',num(b,2)],['Signed difference',num(a-b,2)],['Relative error',b?pct(Math.abs(a/b-1)):'—']].map(([name,v])=>'<div class="entry"><span>'+name+'</span><b>'+v+'</b></div>').join('');
+}
+$('testcase').onchange=caseChanged;
+$('observable').onchange=comparePlot;
+$('compareday').oninput=comparePlot;
+function reset(){pause();$('testcase').value='egg';caseChanged();$('caseRate').value=400;compare();for(const id of ['price','inj','cost','discount','limit','time'])$(id).value=$(id).defaultValue;$('layer').value='sw';$('metric').value='qo';$('experiment').value=0;choose(base);choose(ranked[0])}
 $('reset').onclick=reset;reset();
 </script></html>

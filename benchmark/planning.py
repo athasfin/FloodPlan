@@ -4,7 +4,7 @@ import subprocess
 import numpy as np
 from floodplan.sim import REFERENCE, NX, NY, INJ, PRO
 
-CASES = [(300,50),(400,50),(400,60)]
+CASES = [(r,n) for r in range(200,601,100) for n in range(20,81,10)]
 
 
 def deck(rate,north):
@@ -121,11 +121,12 @@ def execute(rate,north):
     peak = np.maximum.accumulate(np.maximum(*(s.numpy_vector(k) for k in bp)))[indices]
     data = np.array([times[indices],*cum,peak]).T
     np.savetxt(folder/"summary.csv", data, delimiter=",", fmt="%.10g")
-    for row in data:
-        print('PLAN',rate,north,*[f'{x:.10g}' for x in row])
     return data
 
 
-if __name__=='__main__':
-    for case in CASES:
-        execute(*case)
+if __name__ == "__main__":
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for (rate,north),data in zip(CASES,pool.map(lambda case: execute(*case),CASES)):
+            for row in data:
+                print('PLAN',rate,north,*[f'{x:.10g}' for x in row])

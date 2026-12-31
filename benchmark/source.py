@@ -27,6 +27,7 @@ connections,n=re.subn(r"\b(?:4\s+7|1\s+3)\s+'OPEN'", "1 7 'OPEN'",deck[a:b])
 if n!=12:
     raise ValueError("Expected 12 full-height completions")
 deck=(deck[:a]+connections+deck[b:]).replace("\nSUMMARY\n","\nSUMMARY\nFPR\n")
+deck=re.sub(r'RPTSCHED\s+FIP\s+WELSPECS\s+WELLS\s*/','RPTSCHED\n FIP /', deck)
 schedule=(out/'SCHEDULE_NEW.INC').read_text()
 print(schedule[:520])
 print(deck[deck.index("COMPDAT"):][:200])
