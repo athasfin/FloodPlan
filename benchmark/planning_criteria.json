@@ -1,0 +1,9 @@
+{
+  "final_oil_relative_pct": 5,
+  "final_water_relative_pct": 5,
+  "injection_relative_pct": 0.5,
+  "peak_injector_cell_pressure_difference_bar": 5,
+  "oil_rate_rmse_over_injection_pct": 5,
+  "first_1pct_water_cut_difference_days": 60,
+  "same_350_bar_classification": true
+}

@@ -26,7 +26,9 @@ jobs:
           sudo add-apt-repository -y ppa:opm/ppa
           sudo apt-get install --no-install-recommends -y libopm-simulators-bin
           flow --version
-          python -m pip install numpy scipy resdata
+          python -m pip install -r requirements.txt resdata==7.0.2
+      - name: Run 2D cross-checks
+        run: python -m benchmark.planning
       - name: Run reference
         run: |
           cd private/egg
