@@ -167,6 +167,14 @@ def bundle():
     summary, exact, mc, counts = summarize(data, audit, fine, checks)
     if json.loads((OUT/"summary.json").read_text()) != summary:
         raise ValueError("Stale uncertainty report")
-    return dict(fields=FIELDS, exact=exact.round(6).tolist(), mc=mc.round(6).tolist(),
+    # Read the published decimal values to avoid a second, inconsistent rounding.
+    with (OUT/"forecast.csv").open() as f:
+        rows = list(csv.reader(f))[1:]
+    if [(int(r[0]),r[1]) for r in rows] != [(d,m) for d in DAYS for m in FIELDS]:
+        raise ValueError("Unexpected forecast order")
+    columns = np.array([r[2:] for r in rows],float).T.reshape(6,120,len(FIELDS))
+    if not np.allclose(columns,np.concatenate([exact,mc]),rtol=0,atol=5.01e-7):
+        raise ValueError("Stale forecast")
+    return dict(fields=FIELDS, exact=columns[:3].tolist(), mc=columns[3:].tolist(),
                 members=metrics(data).round(6).tolist(), counts=counts.tolist(),
                 summary=summary)
