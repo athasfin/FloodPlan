@@ -102,11 +102,15 @@ footer{padding:5px 0 36px;font-size:12px;color:var(--dim)}
 #riskWeight{margin:12px 0}
 #controlChart{margin-top:16px}
 @media(max-width:1070px){nav{gap:13px;flex-wrap:wrap}}
+#volve p,#vLegend{margin-top:12px}
+#vValues{padding:16px;background:#091525;border-radius:12px}
+#vValues .entry b{font-family:inherit}
+@media(max-width:1200px){nav{gap:12px;flex-wrap:wrap}}
 </style>
 <header><div class="top">
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linejoin="round"><path stroke="#57e9da" d="M2 12 20 3 38 12 20 21Z"/><path stroke="#71c4ff" d="m2 20 18 9 18-9"/><path stroke="#a393ff" d="m2 28 18 9 18-9"/></svg>FloodPlan</div>
-<nav><a href="#maps">Simulation</a><a href="#optimization">Optimize</a><a href="#surrogate">ML surrogate</a><a href="#uncertainty">Uncertainty</a><a href="#validation">Validation</a><a href="#rock">Geology</a><a href="#plans">Ranking</a><a href="#diagnostics">Diagnostics</a></nav>
-<span class="badge">Synthetic case</span></div></header>
+<nav><a href="#maps">Simulation</a><a href="#volve">Volve</a><a href="#optimization">Optimize</a><a href="#surrogate">ML surrogate</a><a href="#uncertainty">Uncertainty</a><a href="#validation">Validation</a><a href="#rock">Geology</a><a href="#plans">Ranking</a><a href="#diagnostics">Diagnostics</a></nav>
+<span class="badge">Field + synthetic</span></div></header>
 <main>
 <div class="intro row">
 <svg id="contours" aria-hidden="true" viewBox="0 0 640 154" preserveAspectRatio="none"><defs><linearGradient id="field"><stop stop-color="#4ce3da" stop-opacity="0"/><stop offset=".38" stop-color="#56d3ff"/><stop offset=".72" stop-color="#9f7bff"/><stop offset="1" stop-color="#9388ff" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#field)" stroke-width=".9" id="strata"></g></svg>
@@ -132,6 +136,7 @@ footer{padding:5px 0 36px;font-size:12px;color:var(--dim)}
 <section class="box"><div class="row"><h2>Production profile</h2><select id="metric" aria-label="Production metric"><option value="qo">Oil · m³/day</option><option value="wc">Water cut · %</option><option value="oil">Cumulative oil · m³</option></select></div>
 <div id="chart"></div><div class="legend"><b>━━ Selected</b> &nbsp; <span>┅┅ Base plan</span> &nbsp; · &nbsp; 30-day reporting periods</div>
 <div class="balance" style="margin-top:16px"><div class="row"><h2>Material balance</h2><small id="stamp"></small></div><div id="numbers"></div></div></section></div>
+__VOLVE_PANEL__
 __OPT_PANEL__
 __ML_PANEL__
 __PANEL__
@@ -167,7 +172,7 @@ __PANEL__
 <details><summary>Model, constraints and interpretation</summary><p>Oil and water are incompressible. Two production cells are held at 200 bar. The two injection cells share a fixed total rate. Closed boundaries force total liquid production to equal injection, so voidage replacement is one by construction. No gravity, capillary pressure, gas or wellbore pressure losses.</p>
 <p>Python solved two-point finite-volume pressure and upstream water transport for each plan. Map values are rounded snapshots. The pressure test uses the largest computed cell pressure over all pressure solves. This illustrative threshold is not a fracture limit. Economic edits re-rank existing simulations. There is no continuous search or field calibration.</p>
 <p>Water residual = injected − produced water − increase in stored water. Oil residual = initial oil − remaining oil − produced oil. The reported error is the largest absolute phase residual at transport steps and reporting dates so far. A small error confirms conservation only.</p></details></section>
-<footer>FloodPlan v0.7.0 · Educational screening only &nbsp; · &nbsp; <a href="https://www.sintef.no/projectweb/mrst/modules/incomp/">SINTEF flow methods</a> &nbsp; · &nbsp; <a href="https://opm-project.org/wp-content/uploads/2023/06/OPM_Flow_Reference_Manual_2023-04_Rev-0_Reduced.pdf#page=761">OPM Corey curves</a></footer>
+<footer>FloodPlan v0.8.0 · Educational screening only &nbsp; · &nbsp; <a href="https://www.sintef.no/projectweb/mrst/modules/incomp/">SINTEF flow methods</a> &nbsp; · &nbsp; <a href="https://opm-project.org/wp-content/uploads/2023/06/OPM_Flow_Reference_Manual_2023-04_Rev-0_Reduced.pdf#page=761">OPM Corey curves</a></footer>
 </main>
 <script>
 const D=__DATA__;
@@ -366,8 +371,9 @@ $('testcase').onchange=caseChanged;
 $('observable').onchange=comparePlot;
 $('compareday').oninput=comparePlot;
 __FORECAST_JS__
+__VOLVE_JS__
 __OPT_JS__
 __ML_JS__
-function reset(){pause();resetControl();resetForecast();resetML();$('testcase').value='egg';caseChanged();$('caseRate').value=400;compare();for(const id of ['price','inj','cost','discount','limit','time'])$(id).value=$(id).defaultValue;$('layer').value='sw';$('metric').value='qo';$('experiment').value=0;choose(base);choose(ranked[0])}
+function reset(){pause();resetVolve();resetControl();resetForecast();resetML();$('testcase').value='egg';caseChanged();$('caseRate').value=400;compare();for(const id of ['price','inj','cost','discount','limit','time'])$(id).value=$(id).defaultValue;$('layer').value='sw';$('metric').value='qo';$('experiment').value=0;choose(base);choose(ranked[0])}
 $('reset').onclick=reset;reset();
 </script></html>

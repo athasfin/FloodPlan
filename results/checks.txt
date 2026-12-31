@@ -47,9 +47,14 @@ test_no_group_overlap (test_surrogate.SurrogateTests.test_no_group_overlap) ... 
 test_paired_timings (test_surrogate.SurrogateTests.test_paired_timings) ... ok
 test_reject_nan (test_surrogate.SurrogateTests.test_reject_nan) ... ok
 test_replay_weights (test_surrogate.SurrogateTests.test_replay_weights) ... ok
+test_daily_monthly (test_volve.VolveTests.test_daily_monthly) ... ok
+test_forecast_is_past_only (test_volve.VolveTests.test_forecast_is_past_only) ... ok
+test_role_switch (test_volve.VolveTests.test_role_switch) ... ok
+test_scores (test_volve.VolveTests.test_scores) ... ok
+test_totals (test_volve.VolveTests.test_totals) ... ok
 
 ----------------------------------------------------------------------
-Ran 49 tests in 5.280s
+Ran 54 tests in 5.810s
 
 OK
 Plan(rate=300, north=0.5) coarse/fine oil 193037.64 192924.85 peak 328.66 328.72 discounted margins 48487669 48455351

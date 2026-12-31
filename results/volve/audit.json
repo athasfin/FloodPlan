@@ -1,0 +1,57 @@
+{
+  "sha256": "7e9f7056af9bb89e907ce1b05ec85090e611021e072b6ecd395b5641a0689da9",
+  "counts": {
+    "production": 9161,
+    "role_conflicts": 18,
+    "missing_hours": 285,
+    "over_24h": 20,
+    "production_with_wi_zero": 15,
+    "injection": 6473,
+    "missing_injection": 782,
+    "injection_bhp": 0
+  },
+  "daily": 15634,
+  "well_months": 526,
+  "negative_water": [
+    [
+      "2008-04-23",
+      "15/9-F-12",
+      -14.19
+    ],
+    [
+      "2012-08-13",
+      "15/9-F-12",
+      -457.84
+    ],
+    [
+      "2009-03-03",
+      "15/9-F-14",
+      -0.95
+    ],
+    [
+      "2012-08-13",
+      "15/9-F-14",
+      -59.19
+    ]
+  ],
+  "missing_vs_zero": [
+    [
+      "2008-03",
+      "15/9-F-4",
+      "injected",
+      0
+    ]
+  ],
+  "matched": {
+    "oil": 311,
+    "gas": 311,
+    "water": 311,
+    "injected": 200
+  },
+  "max_error": {
+    "oil": 2.9103830456733704e-11,
+    "gas": 9.313225746154785e-10,
+    "water": 1.4551915228366852e-11,
+    "injected": 4.656612873077393e-10
+  }
+}

@@ -1,7 +1,7 @@
 # [FloodPlan](https://athasfin.github.io/FloodPlan/)
 
 **Integrated reservoir simulation, material balance and waterflood screening**  
-Version 0.7.0 · Undergraduate research prototype · Synthetic data only
+Version 0.8.0 · Undergraduate research prototype · Volve observations and synthetic simulations
 
 **[Open the live dashboard →](https://athasfin.github.io/FloodPlan/)** &nbsp; No download or sign-in required.
 
@@ -11,6 +11,18 @@ Version 0.7.0 · Undergraduate research prototype · Synthetic data only
 How much water should each injector receive when reservoir pressure limits the total rate? FloodPlan compares 35 fixed injection strategies using a two-phase finite-volume simulator. Each plan includes pressure and saturation maps, production histories, a material balance check and a discounted operating margin.
 
 [![Synthetic waterflood with permeability and porosity maps, final saturation and oil production](FloodPlan_preview.png)](https://athasfin.github.io/FloodPlan/)
+
+## Week 7 · Volve field performance
+
+[Explore Volve](https://athasfin.github.io/FloodPlan/#volve) · [Review the source audit](floodplan/volve) · [Downloadable field records](results/volve)
+
+What changed when F-5 switched from water injection to oil production? Select April 2016 in the dashboard to examine the transition. Compare well contributions, water cut and production reported by two sources over 104 months.
+
+[![Monthly Volve production, injection and water cut](results/volve/history.png)](https://athasfin.github.io/FloodPlan/#volve)
+
+The importer checks 15,634 daily well records against the monthly workbook. Oil differs by −0.32% from the Norwegian Offshore Directorate’s gross wellbore total. The dashboard retains the discrepancy and flags missing injection volumes. In 65 one-month tests, ridge regression improved injection forecast error by 14.5% over persistence. Repeating the previous rate performed better for oil and produced water.
+
+Data from [Equinor and the Volve licence partners](https://www.equinor.com/energy/volve-data-sharing), transformed under the Equinor Open Data Licence, with gross production from the [Norwegian Offshore Directorate](https://factpages.sodir.no/en/field/PageView/All/3420717). The Volve study evaluates recorded performance. The optimization below remains a separate synthetic experiment.
 
 ## Week 6 · Risk-adjusted waterflood optimization
 
@@ -150,8 +162,8 @@ Rebuilding replaces generated tables and the HTML in the project folder. The sup
 Optional Docker launch from this folder uses the same Streamlit entry point.
 
 ~~~sh
-docker build -t floodplan:0.7.0 .
-docker run --rm -p 127.0.0.1:8501:8501 floodplan:0.7.0
+docker build -t floodplan:0.8.0 .
+docker run --rm -p 127.0.0.1:8501:8501 floodplan:0.8.0
 ~~~
 
 Open http://localhost:8501. The repository supplies a CI configuration for GitHub Actions. The static HTML also runs without a server.
@@ -244,7 +256,7 @@ This model omits gas, gravity, capillarity, compressibility, off-axis tensors, f
 
 | Check | Result in the packaged run |
 | --- | --- |
-| Independent tests | 49 passed, including schedule ranking, surrogate evaluation, uncertainty, Monte Carlo, two-axis pressure, series resistance, inverse pressure scaling, single-step storage, symmetry, CSV validation and 1D displacement |
+| Independent tests | 54 passed, including field data checks, schedule ranking, surrogate evaluation, uncertainty, Monte Carlo, two-axis pressure, series resistance, inverse pressure scaling, single-step storage, symmetry, CSV validation and 1D displacement |
 | v0.2 regression with original controls | All 1,295 records reproduced for oil, water, running peak and recovery, within 10⁻⁶ in each recorded unit |
 | Worst absolute phase residual over 35 reference plans | 2.64 × 10⁻⁸ rm³, below the 10⁻⁵ rm³ gate |
 | Worst local pressure-equation imbalance | 7.11 × 10⁻¹² rm³/day or less |
@@ -272,7 +284,7 @@ The 36 reporting intervals each last 30 days. At interval end day t, cash flow =
 1. Test spatial convergence and add capillarity and well control switching. The 2D planner retains fixed pressure cells. The 3D Egg extension uses Peaceman well indices and scheduled injection rates.
 2. Evaluate the interval on fresh geologies and compare the hybrid with alternative surrogates across injection schedules. Keep the existing test set frozen.
 3. Add well-specific allocation, BHP limits, water capacity and shut-in choices. Test near-optimal schedules with the full simulator. Closed-loop control requires measurement updates and repeat optimization.
-4. Use Volve or Norne as a separate field study after verifying pressure, PVT, well histories, injection allocation and redistribution rights. No field data are distributed here.
+4. Obtain reconciled injection allocation, bottom-hole pressures and field PVT before attempting a Volve history match. Test calibrated forecasts on a separate field.
 
 ## Technical reading
 

@@ -19,6 +19,11 @@ for(const mode of ['exact','mc'])for(let m=0;m<7;m++)for(const day of [0,49,119]
  plotForecast();
  for(const area of ['quantiles','distribution','fan'])assert(!/undefined|NaN|Infinity/.test($(area).innerHTML));
 }
+for(const m of ['liquid','split','oil','gas','cut'])for(let i=0;i<104;i++){
+ $('vMetric').value=m;$('vMonth').value=i;drawVolve();
+ assert(!/NaN|undefined|Infinity/.test($('vPlot').innerHTML+$('vValues').innerHTML))
+}
+resetVolve();console.log('104 Volve months and 5 views passed');
 for(const id of Object.keys(ctrl.paths)){
  $('controlCase').value=id;controlView();
  assert(!/NaN|undefined|Infinity/.test($('controlChart').innerHTML));
