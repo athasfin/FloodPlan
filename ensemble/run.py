@@ -60,7 +60,7 @@ def grid(mask, raw):
     return active, x, z
 
 
-def simulate(index, fine=False):
+def load_rock(index):
     raw = download(f"realizations/realization-{index}/PERM.INC", f"{index}.inc")
     rock = grid((CACHE/"ACTIVE.INC").read_bytes(), raw)
     active, x, z = rock
@@ -71,6 +71,14 @@ def simulate(index, fine=False):
                     for row in csv.DictReader(f)}
     if expected.get(index) != (sha256(raw).hexdigest(),fingerprint):
         raise ValueError(f"Input checksum mismatch for member {index}")
+    return rock
+
+
+def simulate(index, fine=False):
+    rock = load_rock(index)
+    active, x, z = rock
+    raw = (CACHE/f"{index}.inc").read_bytes()
+    fingerprint = sha256(np.stack([x[active],z[active]]).astype("<f8").tobytes()).hexdigest()
     model = Egg(grid=rock)
     history, balance, residual = model.simulate(refresh=5 if fine else 10, cfl=.50 if fine else .78)
     if balance >= 1e-5 or residual >= 1e-5 or not np.isfinite(history).all():

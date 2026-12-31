@@ -1,7 +1,7 @@
 # [FloodPlan](https://athasfin.github.io/FloodPlan/)
 
 **Integrated reservoir simulation, material balance and waterflood screening**  
-Version 0.5.0 · Undergraduate research prototype · Synthetic data only
+Version 0.6.0 · Undergraduate research prototype · Synthetic data only
 
 **[Open the live dashboard →](https://athasfin.github.io/FloodPlan/)** &nbsp; No download or sign-in required.
 
@@ -11,6 +11,25 @@ Version 0.5.0 · Undergraduate research prototype · Synthetic data only
 How much water should each injector receive when reservoir pressure limits the total rate? FloodPlan compares 35 fixed injection strategies using a two-phase finite-volume simulator. Each plan includes pressure and saturation maps, production histories, a material balance check and a discounted operating margin.
 
 [![Synthetic waterflood with permeability and porosity maps, final saturation and oil production](FloodPlan_preview.png)](https://athasfin.github.io/FloodPlan/)
+
+## Week 5 · Machine learning surrogate
+
+[Compare the simulator and surrogate](https://athasfin.github.io/FloodPlan/#surrogate) · [Run and reproduce the model](floodplan/surrogate) · [Inspect held-out predictions](results/surrogate/holdout.csv) · [Review the timings](https://github.com/athasfin/FloodPlan/actions/runs/53022119591)
+
+How much accuracy do we gain by learning the errors of a simpler flow model? FloodPlan now predicts oil and water production, pressure and water saturation from Egg permeability under a fixed injection schedule. Sixty realizations were used for fitting, 20 for calibration and 20 for testing. Each geology stayed in a single group.
+
+| Held-out result | Reduced flow model | With ML correction |
+| --- | ---: | ---: |
+| Final oil mean absolute percentage error | 0.281% | **0.113%** |
+| Mean pressure absolute error | 0.285 bar | **0.076 bar** |
+| Water breakthrough mean absolute error | 45 days | **18 days** |
+| Cell saturation mean absolute error | 1.83 percentage points | **1.36 percentage points** |
+
+The hybrid ran **19.4× faster** than the full solver by median paired speedup on three test cases. The nominal 90% endpoint interval covered **14 of 20** test cases. Treat it as experimental. The validation uses synthetic FloodPlan simulations and one operating schedule.
+
+[![Saturation maps for Egg 25 and held-out oil predictions](results/surrogate/validation.png)](https://athasfin.github.io/FloodPlan/#surrogate)
+
+Try **Egg 25** on the dashboard. Compare water saturation at day 900, then switch to day 3,600 to inspect the largest final oil error in the test set. Every case includes full-simulator, reduced-physics and ML forecasts.
 
 ## Week 4 · Geological uncertainty
 
@@ -113,8 +132,8 @@ Rebuilding replaces generated tables and the HTML in the project folder. The sup
 Optional Docker launch from this folder uses the same Streamlit entry point.
 
 ~~~sh
-docker build -t floodplan:0.5.0 .
-docker run --rm -p 127.0.0.1:8501:8501 floodplan:0.5.0
+docker build -t floodplan:0.6.0 .
+docker run --rm -p 127.0.0.1:8501:8501 floodplan:0.6.0
 ~~~
 
 Open http://localhost:8501. The repository supplies a CI configuration for GitHub Actions. The static HTML also runs without a server.
@@ -144,7 +163,8 @@ The grid constructor also accepts scalars, flat 315-element arrays or 15 × 21 m
 1. **floodplan/mbe** estimates oil inventory and support fractions from pressure, PVT and production histories. The historical tank, dry gas and monitoring examples test three different problems. They are not observations from the incompressible 2D case.
 2. **floodplan/sim** supplies a common Corey fluid to both an analytical 1D displacement calculation and a 2D finite-volume model. The 2D pressure solve feeds conservative water transport. Each plan yields pressures, saturations, phase volumes and errors.
 3. **floodplan/opt** evaluates discounted operating cash flows. build.py enumerates rates and splits and packages simulator histories and phase1.py cross-plots. The browser repeats the pricing and constraint logic for interactive edits.
-4. **ensemble** runs [seven-layer Egg simulations](floodplan/sim/egg.py), checks material balance, estimates pointwise exceedance forecasts and exports monthly histories. Surrogate training remains future work.
+4. **ensemble** runs [seven-layer Egg simulations](floodplan/sim/egg.py), checks material balance, estimates pointwise exceedance forecasts and exports monthly histories.
+5. **floodplan/surrogate** combines a reduced pressure and transport model with fitted corrections for monthly production curves and four spatial snapshots. [Prediction and training guide](floodplan/surrogate).
 
 ## Phase 1 equations and sample schema
 
@@ -206,7 +226,7 @@ This model omits gas, gravity, capillarity, compressibility, off-axis tensors, f
 
 | Check | Result in the packaged run |
 | --- | --- |
-| Independent tests | 35 passed, including uncertainty, Monte Carlo, two-axis pressure, series resistance, inverse pressure scaling, single-step storage, symmetry, CSV validation and 1D displacement |
+| Independent tests | 42 passed, including surrogate evaluation, uncertainty, Monte Carlo, two-axis pressure, series resistance, inverse pressure scaling, single-step storage, symmetry, CSV validation and 1D displacement |
 | v0.2 regression with original controls | All 1,295 records reproduced for oil, water, running peak and recovery, within 10⁻⁶ in each recorded unit |
 | Worst absolute phase residual over 35 reference plans | 2.64 × 10⁻⁸ rm³, below the 10⁻⁵ rm³ gate |
 | Worst local pressure-equation imbalance | 7.11 × 10⁻¹² rm³/day or less |
@@ -220,6 +240,8 @@ The 36 reporting intervals each last 30 days. At interval end day t, cash flow =
 
 ## Data and verification map
 
+- [results/surrogate](results/surrogate) holds the split, weights, calibration errors, test histories, spatial scores and paired timings.
+
 - [results/ensemble](results/ensemble) contains 12,000 monthly records, input fingerprints, three time-refined runs, Monte Carlo frequencies, forecast tables and the verification summary. [Reproduction instructions](ensemble/README.md#reproduce) cover offline checks and full simulation.
 
 - results/grid.csv holds Kx, Ky, porosity, Ky/Kx and PV. results/history.csv holds cumulative oil, water, injected and stored change in rm³. qo and qw are interval-average rm³/day. wc, rf and north are fractions. Peak and errors are running values. Day zero has no interval rates.
@@ -230,7 +252,7 @@ The 36 reporting intervals each last 30 days. At interval end day t, cash flow =
 ## Next research gates
 
 1. Test spatial convergence and add capillarity and well control switching. The 2D planner retains fixed pressure cells. The 3D Egg extension uses Peaceman well indices and fixed controls.
-2. Use the 100 distinct geological IDs for surrogate development. Split by geology before generating training and evaluation windows. Compare an inexpensive reduced-order baseline against an FNO or graph surrogate. Report field errors, breakthrough error, mass residuals, held-out inference time and quantile calibration.
+2. Evaluate the interval on fresh geologies and compare the hybrid with alternative surrogates across injection schedules. Keep the existing test set frozen.
 3. Optimize time-dependent schedules under uncertainty, including injection constraints, production limits, BHP, water handling, capital costs and shut-in choices. Re-simulate proposed optima on held-out realizations. A closed-loop claim also requires measurement updates and repeat optimization.
 4. Use Volve or Norne as a separate field study after verifying pressure, PVT, well histories, injection allocation and redistribution rights. No field data are distributed here.
 

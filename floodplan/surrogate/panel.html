@@ -1,0 +1,31 @@
+<section class="box" id="surrogate">
+<div class="row"><div><small class="eyebrow">Surrogate validation &nbsp; / &nbsp; 20 unseen Egg realizations</small>
+<h2>Can the faster model reproduce a full simulation?</h2></div>
+<a href="https://github.com/athasfin/FloodPlan/tree/main/results/surrogate">Test data ↗</a></div>
+<p>The hybrid model corrects a simplified flow calculation using patterns learned from 60 geological models. Another 20 were reserved for calibration. Each test case below was held out of both steps.</p>
+<div id="mlStats"></div>
+<div class="row">
+<label>Test realization <select id="mlId"></select></label>
+<label>Curve <select id="mlMetric"><option value="0">Cumulative oil</option><option value="3">Mean pressure</option></select></label>
+<label>Map <select id="mlField"><option value="0">Water saturation</option><option value="1">Pressure</option></select></label>
+<label>Day <select id="mlDay"></select></label>
+</div>
+<div class="ml-grid"><div>
+<div class="legend"><b>━ Full simulator</b> &nbsp; <span>┅ Hybrid ML</span> &nbsp; <strong style="color:#ffbd79">··· Reduced physics</strong></div>
+<div id="mlChart"></div>
+<div id="mlValues" aria-live="polite"></div>
+</div><div>
+<div class="ml-maps">
+<div>Full simulator<canvas width="60" height="60" id="mlRef" aria-label="Reference layer 4 map"></canvas></div>
+<div>Hybrid ML<canvas width="60" height="60" id="mlPred" aria-label="Predicted layer 4 map"></canvas></div>
+</div>
+<div class="row legend" id="mlScale"></div>
+<p id="mlSpatial"></p>
+</div></div>
+<div class="balance"><strong style="color:#ffbd79">Uncertainty check</strong>
+<p id="mlInterval"></p></div>
+<p>These are precomputed predictions for the fixed Egg schedule. Pressure and water saturation maps show layer 4 of 7. Changing the 2D injection plan does not change this experiment.</p>
+<details><summary>Compare against both baselines</summary>
+<div class="scroll"><table><thead><tr><th>Mean absolute error</th><th>Training mean</th><th>Reduced physics</th><th>Hybrid ML</th></tr></thead><tbody id="mlScores"></tbody></table></div>
+<p id="mlSpeed"></p>
+<p><a href="https://github.com/athasfin/FloodPlan/tree/main/floodplan/surrogate">Model, evaluation and limits ↗</a></p></details></section>
