@@ -36,6 +36,15 @@ def grid(mask, raw):
         raise ValueError("Active cells differ from Week 3")
     active = np.array(mask.split()[1:-1], int).reshape(7,60,60).astype(bool)
     parts = raw.split(b"/")
+    # Some upstream decks encode the same tensor with COPY and MULTIPLY.
+    commands = [b" ".join(s.split()) for s in parts[1:]]
+    if commands == [b"COPY PERMX PERMY", b"PERMX PERMZ", b"",
+                    b"MULTIPLY PERMZ 0.1 1 60 1 60 1 7", b"", b""]:
+        key, *values = parts[0].split()
+        if key != b"PERMX":
+            raise ValueError("Expected PERMX before COPY")
+        x = np.array(values, float).reshape(active.shape)
+        return active, x, .1*x
     if len(parts) != 4 or parts[-1].strip():
         raise ValueError("Truncated permeability")
     rock = []
