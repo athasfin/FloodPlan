@@ -1,0 +1,35 @@
+name: Egg benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [week3-validation]
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check published Egg inputs
+        run: python benchmark/source.py
+      - name: Install OPM Flow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y libopm-simulators-bin
+          flow --version
+          python -m pip install numpy scipy resdata
+      - name: Run reference
+        run: |
+          cd private/egg
+          flow *.DATA --enable-terminal-output=false > flow.log 2>&1 || { tail -70 flow.log; exit 1; }
+          tail -30 flow.log
+          ls -l
