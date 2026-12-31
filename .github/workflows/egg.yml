@@ -23,13 +23,14 @@ jobs:
         run: python benchmark/source.py
       - name: Install OPM Flow
         run: |
-          sudo apt-get update -qq
+          sudo add-apt-repository -y ppa:opm/ppa
           sudo apt-get install --no-install-recommends -y libopm-simulators-bin
           flow --version
           python -m pip install numpy scipy resdata
       - name: Run reference
         run: |
           cd private/egg
-          flow *.DATA --enable-terminal-output=false > flow.log 2>&1 || { tail -70 flow.log; exit 1; }
+          flow STANDARD.DATA --enable-terminal-output=false > flow.log 2>&1 || { tail -60 flow.log; tail -30 STANDARD.PRT; exit 1; }
           tail -30 flow.log
           ls -l
+          python ../../benchmark/summary.py STANDARD

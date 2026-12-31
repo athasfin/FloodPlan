@@ -2,15 +2,10 @@
 import hashlib,tarfile
 from pathlib import Path
 from urllib.request import urlopen
-import json
+import re
 
 out=Path('private/egg')
 out.mkdir(parents=True,exist_ok=True)
-try:
-    with urlopen("https://data.4tu.nl/v2/datasets/916c86cd-3558-4672-829a-105c62985ab2",timeout=15) as r:
-        print("4TU",str(json.load(r).get('files'))[:950])
-except Exception as e:
-    print("4TU",e)
 url='https://raw.githubusercontent.com/equinor/flownet-testdata/30d01907f0f8fea4483a12f7a3a2b499a2ea2330/egg/input_model/egg.tar.gz'
 path=out.parent/'egg.tar.gz'
 if not path.exists():
@@ -23,7 +18,15 @@ with tarfile.open(path) as z:
         b=z.extractfile('egg/'+name).read()
         (out/name).write_bytes(b)
         print(name,len(b),hashlib.sha256(b).hexdigest())
-        if name.endswith('.DATA'):
-            print(' '.join(line.split('--')[0].strip() for line in b.decode('latin1').splitlines())[:7000])
-        else:
-            print(b[:130])
+
+# Restore the full vertical completions of the standard Egg specification.
+deck=(out/"EGG_MODEL_ECL.DATA").read_text()
+a,b=deck.index("COMPDAT"),deck.index("WCONPROD")
+connections,n=re.subn(r"\b(?:4\s+7|1\s+3)\s+'OPEN'", "1 7 'OPEN'",deck[a:b])
+if n!=12:
+    raise ValueError("Expected 12 full-height completions")
+deck=(deck[:a]+connections+deck[b:]).replace("SUMMARY","SUMMARY\nFPR\n")
+schedule=(out/'SCHEDULE_NEW.INC').read_text()
+print(schedule[:520])
+print(deck[deck.index("COMPDAT"):][:200])
+(out/'STANDARD.DATA').write_text(deck)
