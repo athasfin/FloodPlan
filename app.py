@@ -11,7 +11,7 @@ from floodplan.sim.analytical import welge
 ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title='FloodPlan',layout='wide')
 mode=st.sidebar.radio('Workspace',['Planning','Custom grid','Oil tank','Gas tank','Well diagnostics','Line displacement'])
-st.sidebar.caption('Synthetic examples • v0.6.0 • research prototype')
+st.sidebar.caption('Synthetic examples • v0.7.0 • research prototype')
 if mode=='Planning':
     components.html((ROOT/'FloodPlan.html').read_text(encoding='utf-8'),height=2100,scrolling=True)
     st.stop()

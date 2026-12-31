@@ -1,7 +1,7 @@
 name: engineering-checks
 on:
   push:
-    branches: [main, week3-validation, week4-dashboard, week5-dashboard]
+    branches: [main, week3-validation, week4-dashboard, week5-dashboard, week6-dashboard]
   pull_request:
 permissions:
   contents: read
