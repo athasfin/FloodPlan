@@ -77,10 +77,18 @@ footer{padding:5px 0 36px;font-size:12px;color:var(--dim)}
 #validation p{margin-top:10px}#readout{background:#091525;padding:16px;border-radius:12px}
 #overlay{margin-top:8px}
 @media(max-width:820px){.validation-grid{grid-template-columns:minmax(0,1fr)}nav{flex-wrap:wrap}}
+#uncertainty p{margin-top:9px}
+#forecastStats{background:#091525;padding:16px;border-radius:12px}
+#quantiles .entry{font-size:15px;border-bottom:1px solid var(--line);padding:9px 0}
+#quantiles b{font-weight:700}
+#fan,#forecastTime{display:block;margin-top:15px}
+#targetOil{width:126px;margin-left:6px}
+#distribution{margin:8px 0}
+@media(max-width:490px){#fan svg{font-size:19px}#quantiles .entry{font-size:14px}}
 </style>
 <header><div class="top">
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linejoin="round"><path stroke="#57e9da" d="M2 12 20 3 38 12 20 21Z"/><path stroke="#71c4ff" d="m2 20 18 9 18-9"/><path stroke="#a393ff" d="m2 28 18 9 18-9"/></svg>FloodPlan</div>
-<nav><a href="#maps">Simulation</a><a href="#validation">Validation</a><a href="#rock">Geology</a><a href="#plans">Ranking</a><a href="#diagnostics">Diagnostics</a></nav>
+<nav><a href="#maps">Simulation</a><a href="#uncertainty">Uncertainty</a><a href="#validation">Validation</a><a href="#rock">Geology</a><a href="#plans">Ranking</a><a href="#diagnostics">Diagnostics</a></nav>
 <span class="badge">Synthetic case</span></div></header>
 <main>
 <div class="intro row">
@@ -107,6 +115,7 @@ footer{padding:5px 0 36px;font-size:12px;color:var(--dim)}
 <section class="box"><div class="row"><h2>Production profile</h2><select id="metric" aria-label="Production metric"><option value="qo">Oil · m³/day</option><option value="wc">Water cut · %</option><option value="oil">Cumulative oil · m³</option></select></div>
 <div id="chart"></div><div class="legend"><b>━━ Selected</b> &nbsp; <span>┅┅ Base plan</span> &nbsp; · &nbsp; 30-day reporting periods</div>
 <div class="balance" style="margin-top:16px"><div class="row"><h2>Material balance</h2><small id="stamp"></small></div><div id="numbers"></div></div></section></div>
+__PANEL__
 <section class="box" id="validation">
 <div class="row"><div><small class="eyebrow">External benchmark &nbsp; / &nbsp; OPM Flow 2026.10</small>
 <h2>How closely do the simulators agree?</h2></div>
@@ -139,7 +148,7 @@ footer{padding:5px 0 36px;font-size:12px;color:var(--dim)}
 <details><summary>Model, constraints and interpretation</summary><p>Oil and water are incompressible. Two production cells are held at 200 bar. The two injection cells share a fixed total rate. Closed boundaries force total liquid production to equal injection, so voidage replacement is one by construction. No gravity, capillary pressure, gas or wellbore pressure losses.</p>
 <p>Python solved two-point finite-volume pressure and upstream water transport for each plan. Map values are rounded snapshots. The pressure test uses the largest computed cell pressure over all pressure solves. This illustrative threshold is not a fracture limit. Economic edits re-rank existing simulations. There is no continuous search or field calibration.</p>
 <p>Water residual = injected − produced water − increase in stored water. Oil residual = initial oil − remaining oil − produced oil. The reported error is the largest absolute phase residual at transport steps and reporting dates so far. A small error confirms conservation only.</p></details></section>
-<footer>FloodPlan v0.4.0 · Educational screening only &nbsp; · &nbsp; <a href="https://www.sintef.no/projectweb/mrst/modules/incomp/">SINTEF flow methods</a> &nbsp; · &nbsp; <a href="https://opm-project.org/wp-content/uploads/2023/06/OPM_Flow_Reference_Manual_2023-04_Rev-0_Reduced.pdf#page=761">OPM Corey curves</a></footer>
+<footer>FloodPlan v0.5.0 · Educational screening only &nbsp; · &nbsp; <a href="https://www.sintef.no/projectweb/mrst/modules/incomp/">SINTEF flow methods</a> &nbsp; · &nbsp; <a href="https://opm-project.org/wp-content/uploads/2023/06/OPM_Flow_Reference_Manual_2023-04_Rev-0_Reduced.pdf#page=761">OPM Corey curves</a></footer>
 </main>
 <script>
 const D=__DATA__;
@@ -337,6 +346,7 @@ function comparePlot(){
 $('testcase').onchange=caseChanged;
 $('observable').onchange=comparePlot;
 $('compareday').oninput=comparePlot;
-function reset(){pause();$('testcase').value='egg';caseChanged();$('caseRate').value=400;compare();for(const id of ['price','inj','cost','discount','limit','time'])$(id).value=$(id).defaultValue;$('layer').value='sw';$('metric').value='qo';$('experiment').value=0;choose(base);choose(ranked[0])}
+__FORECAST_JS__
+function reset(){pause();resetForecast();$('testcase').value='egg';caseChanged();$('caseRate').value=400;compare();for(const id of ['price','inj','cost','discount','limit','time'])$(id).value=$(id).defaultValue;$('layer').value='sw';$('metric').value='qo';$('experiment').value=0;choose(base);choose(ranked[0])}
 $('reset').onclick=reset;reset();
 </script></html>

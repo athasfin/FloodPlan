@@ -10,6 +10,13 @@ const html=require('fs').readFileSync(path.join(__dirname,'FloodPlan.html'),'utf
 const code=html.split('<script>')[1].split('</script>')[0];
 const verify=`
 assert.equal(selected.rate,300);assert.equal(selected.north,.4);
+for(const mode of ['exact','mc'])for(let m=0;m<7;m++)for(const day of [0,49,119]){
+ $('forecastMode').value=mode;$('forecastMetric').value=m;$('forecastDay').value=day;$('trace').value=54;
+ plotForecast();
+ for(const area of ['quantiles','distribution','fan'])assert(!/undefined|NaN|Infinity/.test($(area).innerHTML));
+}
+resetForecast();assert($('chance').textContent.includes('72 of 100'));
+console.log('100 Egg models, 7 measures, 2 estimators and target tracking passed');
 assert.equal(($('kpi').innerHTML.match(/class="spark"/g)||[]).length,4);
 $('play').onclick();assert.equal($('time').value,0);tick();assert.equal($('time').value,1);
 $('play').onclick();assert.equal(tick,null);

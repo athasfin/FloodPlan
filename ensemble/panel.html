@@ -1,0 +1,31 @@
+<section class="box" id="uncertainty">
+<div class="row"><div><small class="eyebrow">Egg Model &nbsp; / &nbsp; 100 geological realizations</small>
+<h2>How much does geology change the forecast?</h2></div>
+<button id="saveForecast">Export forecasts ↓</button></div>
+<p>Each seven-layer reservoir receives 636 rm³/day through eight injectors. All four producers stay at 395 bar. This experiment runs independently of the 2D planner.</p>
+<div class="validation-grid"><div>
+<div class="row">
+<select id="forecastMetric" aria-label="Forecast measure"></select>
+<select id="forecastMode" aria-label="Forecast method"><option value="exact">All 100 cases</option><option value="mc">Monte Carlo · 50,000 draws</option></select>
+</div>
+<div id="fan"></div>
+<div class="row"><div class="legend"><b>━ P50</b> &nbsp; <span>▨ P90 to P10</span> &nbsp; <strong style="color:#ffbd79">┅ Individual case</strong></div>
+<select id="trace" aria-label="Individual realization"></select></div>
+<label for="forecastDay" id="forecastTime"></label>
+<input type="range" min="0" max="119" value="119" step="1" id="forecastDay">
+</div>
+<div id="forecastStats">
+<small id="forecastUnit"></small>
+<div id="quantiles" aria-live="polite"></div>
+<div id="distribution"></div>
+<p id="spread"></p>
+</div></div>
+<div class="row balance"><label for="targetOil">Cumulative oil target · rm³
+<input type="number" id="targetOil" value="500000" min="0" step="1000"></label>
+<p id="chance" aria-live="polite"></p></div>
+<p>At each date, P90 is the low estimate, P50 the median and P10 the high estimate. The band describes the middle 80% of simulated outcomes. Higher water cut or pressure can be undesirable.</p>
+<details><summary>What the uncertainty band covers</summary>
+<p>Only permeability varies. Monte Carlo draws resample entire production histories with replacement. Each of the 100 models has equal weight. The individual curve follows one model, while the percentile curves can change members over time.</p>
+<p id="mcCheck"></p>
+<p>Water cut uses each 30-day interval. Oil rate and pressure are end-of-interval values. The injector reading is the highest of eight bottom-hole pressures on that report date. See the <a href="https://github.com/athasfin/FloodPlan/tree/main/ensemble">method and source data</a> and <a href="https://github.com/athasfin/FloodPlan/tree/main/results/ensemble">simulation records</a>.</p></details>
+</section>
