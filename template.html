@@ -106,25 +106,36 @@ footer{padding:5px 0 36px;font-size:12px;color:var(--dim)}
 #vValues{padding:16px;background:#091525;border-radius:12px}
 #vValues .entry b{font-family:inherit}
 @media(max-width:1200px){nav{gap:12px;flex-wrap:wrap}}
+header{position:sticky;top:0;z-index:10;background:#091120fa}
+.top{gap:9px;padding:10px 0}nav{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;gap:16px;padding:6px 3px;scrollbar-width:thin}
+nav a{white-space:nowrap}html{scroll-padding-top:90px}
+:focus-visible{outline:2px solid #59e8db;outline-offset:2px}
+#warning:not(:empty){color:#ffd197;margin:12px 0}
+input:invalid{border-color:#ffbd79}
+@media(max-width:1150px){nav{order:3;flex-basis:100%}html{scroll-padding-top:120px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 <header><div class="top">
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linejoin="round"><path stroke="#57e9da" d="M2 12 20 3 38 12 20 21Z"/><path stroke="#71c4ff" d="m2 20 18 9 18-9"/><path stroke="#a393ff" d="m2 28 18 9 18-9"/></svg>FloodPlan</div>
-<nav><a href="#maps">Simulation</a><a href="#volve">Volve</a><a href="#optimization">Optimize</a><a href="#surrogate">ML surrogate</a><a href="#uncertainty">Uncertainty</a><a href="#validation">Validation</a><a href="#rock">Geology</a><a href="#plans">Ranking</a><a href="#diagnostics">Diagnostics</a></nav>
-<span class="badge">Field + synthetic</span></div></header>
+<nav aria-label="Workspaces"><a href="#planner">Planner</a><a href="#maps">Maps</a><a href="#volve">Volve</a><a href="#optimization">Optimize</a><a href="#surrogate">ML surrogate</a><a href="#uncertainty">Uncertainty</a><a href="#validation">Validation</a><a href="#rock">Geology</a><a href="#plans">Ranking</a><a href="#diagnostics">Diagnostics</a></nav>
+<span class="badge">v1.0.0</span></div></header>
 <main>
 <div class="intro row">
 <svg id="contours" aria-hidden="true" viewBox="0 0 640 154" preserveAspectRatio="none"><defs><linearGradient id="field"><stop stop-color="#4ce3da" stop-opacity="0"/><stop offset=".38" stop-color="#56d3ff"/><stop offset=".72" stop-color="#9f7bff"/><stop offset="1" stop-color="#9388ff" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#field)" stroke-width=".9" id="strata"></g></svg>
 <div><span class="eyebrow">Reservoir simulation &nbsp; / &nbsp; 2D</span><h1>Waterflood planning</h1><p>35 injection plans &nbsp; · &nbsp; 315 grid cells &nbsp; · &nbsp; 1,080 days</p></div>
-<div class="actions"><button id="reset">Reset case</button><button id="export">Export ranking ↓</button></div></div>
-<section class="box"><div class="controls">
+<div class="actions"><button id="reset">Reset all</button><button id="export">Export ranking ↓</button></div></div>
+<section class="box" id="planner">
+<p style="margin:0 0 14px"><b class="good">Synthetic 2D case</b> &nbsp; Choose a rate and split, check the pressure limit, then compare the best feasible plan with the base case. These controls affect the 2D ranking only.</p>
+<div class="controls">
 <label>Injection · m³/day<select id="rate"></select></label>
 <label>North / south split<select id="split"></select></label>
-<label>Peak cell limit · bar<input type="number" id="limit" value="350" min="0" max="1000"></label>
+<label>Peak cell limit · bar<input type="number" step="any" id="limit" value="350" min="0" max="1000"></label>
 <button class="primary" id="best">Apply best feasible plan</button></div>
+<div id="warning" role="alert"></div>
 <div id="status" aria-live="polite"></div>
 <p style="margin-top:10px"><span id="peer"></span> <a id="inspect" href="#validation">Compare this plan with OPM Flow ↓</a></p>
 <details><summary>Economic assumptions · USD per reservoir m³</summary>
-<div class="controls"><label>Oil value<input id="price" type="number" value="300" min="0" max="10000"></label><label>Water injection cost<input id="inj" type="number" value="9" min="0" max="10000"></label><label>Water disposal cost<input id="cost" type="number" value="12" min="0" max="10000"></label><label>Annual discount · %<input id="discount" type="number" value="10" min="0" max="100"></label></div>
+<div class="controls"><label>Oil value<input id="price" type="number" step="any" value="300" min="0" max="10000"></label><label>Water injection cost<input id="inj" type="number" step="any" value="9" min="0" max="10000"></label><label>Water disposal cost<input id="cost" type="number" step="any" value="12" min="0" max="10000"></label><label>Annual discount · %<input id="discount" type="number" step="any" value="10" min="0" max="100"></label></div>
 <p>Operating margin is discounted every 30 days. Excludes capital, tax and fixed costs. No shut-in alternative is included. The base plan injects 300 m³/day equally.</p></details></section>
 <div id="kpi" class="grid kpis"></div><p class="legend" style="margin:-4px 0 15px">Cards show final totals and the peak across pressure solves. Curves show 30-day reports, including each report’s highest cell pressure.</p>
 <div class="grid" id="maps">
@@ -172,7 +183,7 @@ __PANEL__
 <details><summary>Model, constraints and interpretation</summary><p>Oil and water are incompressible. Two production cells are held at 200 bar. The two injection cells share a fixed total rate. Closed boundaries force total liquid production to equal injection, so voidage replacement is one by construction. No gravity, capillary pressure, gas or wellbore pressure losses.</p>
 <p>Python solved two-point finite-volume pressure and upstream water transport for each plan. Map values are rounded snapshots. The pressure test uses the largest computed cell pressure over all pressure solves. This illustrative threshold is not a fracture limit. Economic edits re-rank existing simulations. There is no continuous search or field calibration.</p>
 <p>Water residual = injected − produced water − increase in stored water. Oil residual = initial oil − remaining oil − produced oil. The reported error is the largest absolute phase residual at transport steps and reporting dates so far. A small error confirms conservation only.</p></details></section>
-<footer>FloodPlan v0.8.0 · Educational screening only &nbsp; · &nbsp; <a href="https://www.sintef.no/projectweb/mrst/modules/incomp/">SINTEF flow methods</a> &nbsp; · &nbsp; <a href="https://opm-project.org/wp-content/uploads/2023/06/OPM_Flow_Reference_Manual_2023-04_Rev-0_Reduced.pdf#page=761">OPM Corey curves</a></footer>
+<footer>FloodPlan v1.0.0 · Educational screening only &nbsp; · &nbsp; <a href="https://www.sintef.no/projectweb/mrst/modules/incomp/">SINTEF flow methods</a> &nbsp; · &nbsp; <a href="https://opm-project.org/wp-content/uploads/2023/06/OPM_Flow_Reference_Manual_2023-04_Rev-0_Reduced.pdf#page=761">OPM Corey curves</a></footer>
 </main>
 <script>
 const D=__DATA__;
@@ -230,8 +241,13 @@ function render(){
  ranked=[...D.models].sort((a,b)=>Number(b.ok)-Number(a.ok)||b.margin-a.margin);
  selected=D.models.find(x=>x.rate==$('rate').value&&Math.round(x.north*100)==$('split').value);
  const z=last(selected),winner=ranked[0],cnt=ranked.filter(m=>m.ok).length;
- $('best').disabled=!cnt;
- $('status').innerHTML='<b class="'+(selected.ok?'good':'bad')+'">'+(selected.ok?'Within pressure limit':'Over pressure limit')+'</b> &nbsp; · &nbsp; '+cnt+' of 35 feasible. '+(cnt?'Best tested split at '+winner.rate+' m³/day sends '+Math.round(winner.north*100)+'% north and yields '+money(winner.margin)+'.':'Raise the limit to explore feasible plans.');
+ const invalid=['limit','price','inj','cost','discount'].filter(id=>{
+   const e=$(id);return e.value===''||!Number.isFinite(+e.value)||+e.value!==read(id)
+ });
+ $('warning').textContent=invalid.length?'Preview only. Correct the highlighted inputs. Values used here: '+invalid.map(id=>id+' = '+read(id)).join(', ')+'.':cnt&&winner.margin<=0?'No feasible plan earns a positive margin. Evaluate shut-in before choosing a plan.':'';
+ $('best').disabled=!cnt||invalid.length>0;
+ $('export').disabled=invalid.length>0;
+ $('status').innerHTML='<b class="'+(selected.ok?'good':'bad')+'">'+(selected.ok?'Within pressure limit':'Over pressure limit')+'</b> &nbsp; · &nbsp; '+cnt+' of 35 feasible. '+(cnt?'Best tested split at '+winner.rate+' m³/day sends '+Math.round(winner.north*100)+'% north and yields '+money(winner.margin)+'.':'No tested plan passes this pressure limit.');
  const spark=(values,i)=>{
  const color=['#59e8db','#87bcff','#b1a2ff','#ffbb80'][i];
  const lo=Math.min(...values),span=Math.max(1e-12,Math.max(...values)-lo);
@@ -249,8 +265,8 @@ function render(){
  $('peer').textContent='OPM Flow peak for this plan · '+num(peerPeak,2)+' bar. '+(agree?'Both simulators agree at this limit.':'The simulators disagree at this limit. Review before using this ranking.');
  $('inspect').onclick=()=>{$('testcase').value=caseKey;caseChanged()};
  const card=(l,v,s,c='')=>'<div class="box '+c+'"><small>'+l+'</small><b>'+v+'</b><p class="subtitle">'+s+'</p>'+spark(trends[index],index++)+'</div>';
- $('kpi').innerHTML=card('Discounted margin',money(selected.margin),money(selected.margin-base.margin)+' vs base','accent')+card('Oil recovered',num(z.oil)+' m³',pct(z.rf)+' of initial oil')+card('Final water cut',pct(z.wc),num(z.qw,1)+' m³/day water')+card('Peak pressure',num(z.peak,1)+' bar',num(lim-z.peak,1)+' bar headroom',selected.ok?'':'bad');
- $('ranking').innerHTML=ranked.map((m,i)=>'<tr class="'+(m===selected?'active':'')+'"><td><button data-i="'+i+'">'+(m===selected?'Selected':'View')+'</button></td><td>'+m.rate+'</td><td>'+Math.round(m.north*100)+'%</td><td>'+num(last(m).peak,1)+'</td><td>'+num(last(m).oil)+'</td><td>'+pct(last(m).rf)+'</td><td>'+money(m.margin)+'</td><td class="'+(m.ok?'good':'bad')+'">'+(m.ok?'Pass':'Over')+'</td></tr>').join('');
+ $('kpi').innerHTML=card('Discounted margin',money(selected.margin),money(selected.margin-base.margin)+' vs base','accent')+card('Oil recovered',num(z.oil)+' m³',pct(z.rf)+' of initial oil')+card('Final water cut',pct(z.wc),num(z.qw,1)+' m³/day water')+card('Peak pressure',num(z.peak,3)+' bar',num(lim-z.peak,3)+' bar headroom',selected.ok?'':'bad');
+ $('ranking').innerHTML=ranked.map((m,i)=>'<tr class="'+(m===selected?'active':'')+'"><td><button data-i="'+i+'">'+(m===selected?'Selected':'View')+'</button></td><td>'+m.rate+'</td><td>'+Math.round(m.north*100)+'%</td><td>'+num(last(m).peak,3)+'</td><td>'+num(last(m).oil)+'</td><td>'+pct(last(m).rf)+'</td><td>'+money(m.margin)+'</td><td class="'+(m.ok?'good':'bad')+'">'+(m.ok?'Pass':'Over')+'</td></tr>').join('');
  draw();lab()
 }
 function draw(){
@@ -305,9 +321,10 @@ $('best').onclick=()=>{if(ranked[0].ok)choose(ranked[0])};
 $('time').oninput=()=>{pause();draw()};
 for(const id of ['metric','layer'])$(id).onchange=draw;
 for(const id of ['rate','split'])$(id).onchange=render;
-for(const id of ['price','inj','cost','discount','limit']){$(id).onchange=()=>{$(id).value=read(id);render()};$(id).oninput=render}
+for(const id of ['price','inj','cost','discount','limit']){$(id).onchange=render;$(id).oninput=render}
+function opmPeak(m){return validation[m.rate+'_'+Math.round(m.north*100)].opm.at(-1)[4]}
 $('export').onclick=()=>{
- const csv=['rate_m3d,north_fraction,peak_bar,oil_m3,water_m3,recovery_fraction,margin_usd,feasible,limit_bar,oil_value,injection_cost,disposal_cost,annual_discount_pct',...ranked.map(m=>[m.rate,m.north,last(m).peak,last(m).oil,last(m).water,last(m).rf,m.margin,m.ok,...['limit','price','inj','cost','discount'].map(read)].join(','))].join('\n');
+ const csv=['rate_m3d,north_fraction,peak_bar,oil_m3,water_m3,recovery_fraction,margin_usd,feasible,limit_bar,oil_value,injection_cost,disposal_cost,annual_discount_pct,opm_peak_bar,opm_feasible',...ranked.map(m=>[m.rate,m.north,last(m).peak,last(m).oil,last(m).water,last(m).rf,m.margin,m.ok,...['limit','price','inj','cost','discount'].map(read),opmPeak(m),opmPeak(m)<=read('limit')].join(','))].join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='FloodPlan_ranking.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 const validation=__BENCHMARK__;
 $('testcase').innerHTML=Object.keys(validation).map(key=>{

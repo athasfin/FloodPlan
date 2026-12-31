@@ -34,3 +34,10 @@ function controlView(){
 }
 $('riskWeight').oninput=riskView;$('controlCase').onchange=controlView;
 function resetControl(){$('candidate').value=ctrl.ranking.findIndex(row=>row.slice(0,3).every(v=>v===1));$('riskWeight').value=50;$('controlCase').value=2;riskView();controlView()}
+
+const localScore=cr.chosen.test[2];
+const rateText=r=>r.slice(0,3).map(x=>num(x*100)+'%').join(' / ');
+$('neighbors').innerHTML=[[...cr.u,...cr.chosen.test],...ctrl.neighbors].map((r,i)=>
+ '<div class="entry"><span>'+(i?'Alternative '+i:'Selected')+' · '+rateText(r)+'</span><b>$'+num(r[5],3)+'M</b></div>').join('');
+$('gap').textContent='Lead over closest alternative · $'+num((localScore-ctrl.neighbors[0][5])*1e6,0)+
+ ' in risk-adjusted NPV. Minimum paired wins across alternatives · '+Math.min(...ctrl.neighbors.map(r=>r[6]))+'/20.';

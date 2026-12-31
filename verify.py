@@ -21,7 +21,11 @@ def verify():
     for i, plan in enumerate(PLANS):
         history = simulate(plan, k=geology(), startup=10, legacy=True)
         baseline = old[37*i:37*(i+1)]
+        if len(history)!=len(baseline):
+            raise ValueError("Truncated simulation history")
         for a, b in zip(history, baseline):
+            if not all(np.isfinite([a[k],float(b[k])]).all() for k in ("oil","water","peak","rf")):
+                raise ArithmeticError("Nonfinite regression result")
             if (float(b['rate']),float(b['north']),int(b['day'])) != (plan.rate,plan.north,a['day']):
                 raise ValueError('Mismatched fixture')
         def diff(key):
@@ -50,7 +54,20 @@ def verify():
     print('Changed classification',sum(r['changed_350_screen'] for r in checks))
     print('Fine winner',max((r for r in checks if r['fine_peak_bar']<=350),
                              key=lambda r:r['fine_margin_usd'],default=None))
-    if any(r['oil_diff_pct']>2 or r['peak_diff_bar']>5 for r in checks):
+    for rows in (checks,current):
+        if not all(np.isfinite(float(v)) for r in rows for v in r.values() if v not in ("True","False")):
+            raise ArithmeticError("Nonfinite refinement result")
+    ranked = [i for i,c in enumerate(current) if float(c["peak_bar"])<=350]
+    if not ranked or any(r["changed_350_screen"] for r in checks):
+        raise ArithmeticError("Pressure classification changed")
+    if max(ranked,key=lambda i:float(current[i]["discounted_margin_usd"])) != max(
+            ranked,key=lambda i:checks[i]["fine_margin_usd"]):
+        raise ArithmeticError("Ranking winner changed at 350 bar")
+    if any(max(r["fine_max_balance_m3"],r["fine_max_flow_m3d"],
+               float(c["max_balance_error_m3"]),float(c["max_flow_error_m3d"]))>=1e-5
+           for r,c in zip(checks,current)):
+        raise ArithmeticError("Conservation gate failed")
+    if any(r['oil_diff_pct']>.1 or r['peak_diff_bar']>2.5 for r in checks):
         raise ArithmeticError('Refinement screen failed')
 
 

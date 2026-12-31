@@ -1,7 +1,7 @@
 name: engineering-checks
 on:
   push:
-    branches: [main, week3-validation, week4-dashboard, week5-dashboard, week6-dashboard, week7-volve]
+    branches: [main, week8-rc]
   pull_request:
 permissions:
   contents: read
@@ -14,6 +14,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt pytest
+      - run: sha256sum --check --quiet MANIFEST.sha256
+      - run: python -m floodplan.surrogate.proxy
       - run: python build.py
       - run: python verify.py
       - run: python -m pytest -q
@@ -44,3 +46,39 @@ jobs:
       - name: Verify the live dashboard on desktop and mobile
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: python check_browser.py --live
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: docker build -t floodplan:1.0.0 .
+      - run: docker run --rm --network none floodplan:1.0.0 python check_app.py
+  release:
+    needs: [test, browser, volve, container]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release FloodPlan v1.0.0 ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Package the tested commit and verify the published files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum --check --quiet MANIFEST.sha256
+          out=$(mktemp -d)
+          git archive --format=zip --prefix=FloodPlan-1.0.0/ -o "$out/FloodPlan-v1.0.0.zip" HEAD
+          unzip -qt "$out/FloodPlan-v1.0.0.zip"
+          cp FloodPlan.html "$out/FloodPlan-v1.0.0.html"
+          (cd "$out" && sha256sum FloodPlan-* > SHA256SUMS.txt)
+          gh release create v1.0.0 --target "$GITHUB_SHA" --title "FloodPlan v1.0.0" --latest --notes-file RELEASE.md "$out"/*
+          gh release view v1.0.0 --json url,tagName,isDraft,isPrerelease,assets
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0" --jq .object.sha | grep -Fx "$GITHUB_SHA"
+          gh release download v1.0.0 --dir "$out/verified"
+          (cd "$out/verified" && sha256sum --check ../SHA256SUMS.txt && cmp SHA256SUMS.txt ../SHA256SUMS.txt)

@@ -31,6 +31,10 @@ test_hall (test_phase1.ClassicalChecks.test_hall) ... ok
 test_oil_known_answer (test_phase1.ClassicalChecks.test_oil_known_answer) ... ok
 test_refinement (test_phase1.ClassicalChecks.test_refinement) ... ok
 test_welge (test_phase1.ClassicalChecks.test_welge) ... ok
+test_bounded_work (test_release.ReleaseTests.test_bounded_work) ... ok
+test_diagnostics (test_release.ReleaseTests.test_diagnostics) ... ok
+test_economics (test_release.ReleaseTests.test_economics) ... ok
+test_exact_neighborhood (test_release.ReleaseTests.test_exact_neighborhood) ... ok
 test_inverse_pressure_scaling (test_rock.DirectionalFlow.test_inverse_pressure_scaling) ... ok
 test_layered_darcy_series_resistance (test_rock.DirectionalFlow.test_layered_darcy_series_resistance) ... ok
 test_new_isotropic_path_matches_legacy (test_rock.DirectionalFlow.test_new_isotropic_path_matches_legacy) ... ok
@@ -54,7 +58,7 @@ test_scores (test_volve.VolveTests.test_scores) ... ok
 test_totals (test_volve.VolveTests.test_totals) ... ok
 
 ----------------------------------------------------------------------
-Ran 54 tests in 5.810s
+Ran 58 tests in 5.585s
 
 OK
 Plan(rate=300, north=0.5) coarse/fine oil 193037.64 192924.85 peak 328.66 328.72 discounted margins 48487669 48455351
