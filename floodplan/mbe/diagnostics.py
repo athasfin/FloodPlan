@@ -8,6 +8,8 @@ def hall(day,qi,bhp,pavg):
     axis(t)
     if np.any(q<0):
         raise ValueError('Negative injection')
+    if np.any((q[1:]>0)&(b[1:]<=p[1:])):
+        raise ValueError("Active injection requires positive pressure differential")
     dt=np.diff(t)
     dv=q[1:]*dt
     dh=np.where(q[1:]>0,(b-p)[1:]*dt,0)

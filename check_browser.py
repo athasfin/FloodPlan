@@ -22,6 +22,12 @@ def check(browser, width, live):
         assert response.body() == html.read_bytes(), "Live and committed dashboards differ"
         print(f"HTTP 200, exact match to FloodPlan.html at {page.url}")
     expect(page.locator("#status")).to_contain_text("15 of 35 feasible")
+    expect(page.locator("#neighbors .entry")).to_have_count(4)
+    expect(page.locator("#gap")).to_contain_text("20/20")
+    page.locator("#limit").fill("-1")
+    expect(page.locator("#warning")).to_contain_text("Preview only")
+    expect(page.locator("#export")).to_be_disabled()
+    page.locator("#reset").click()
     expect(page.locator("#map rect")).to_have_count(315)
     expect(page.locator("#kpi .spark")).to_have_count(4)
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
@@ -128,6 +134,9 @@ def check(browser, width, live):
         page.locator("#experiment").select_option(str(i))
         expect(page.locator("#labplot svg")).to_have_count(1)
     page.locator("summary").first.click()
+    page.locator("#price").fill("0")
+    expect(page.locator("#warning")).to_contain_text("shut-in")
+    page.locator("#reset").click()
     initial = page.locator("#kpi b").first.inner_text()
     page.locator("#cost").fill("30")
     expect(page.locator("#kpi b").first).not_to_have_text(initial)
@@ -137,6 +146,7 @@ def check(browser, width, live):
     with event.value.path().open() as f:
         table = list(csv.DictReader(f))
     assert len(table) == 35
+    assert all((float(r["opm_peak_bar"])<=350)==(r["opm_feasible"]=="true") for r in table)
     assert table[0]["rate_m3d"] == "300" and table[0]["north_fraction"] == "0.4"
     assert sum(r["feasible"] == "true" for r in table) == 15
     assert not errors, errors

@@ -1,7 +1,7 @@
 # [FloodPlan](https://athasfin.github.io/FloodPlan/)
 
 **Integrated reservoir simulation, material balance and waterflood screening**  
-Version 0.8.0 · Undergraduate research prototype · Volve observations and synthetic simulations
+Version 1.0.0 · Undergraduate research prototype · Volve observations and synthetic simulations
 
 **[Open the live dashboard →](https://athasfin.github.io/FloodPlan/)** &nbsp; No download or sign-in required.
 
@@ -12,7 +12,18 @@ How much water should each injector receive when reservoir pressure limits the t
 
 [![Synthetic waterflood with permeability and porosity maps, final saturation and oil production](FloodPlan_preview.png)](https://athasfin.github.io/FloodPlan/)
 
-## Week 7 · Volve field performance
+## Start here
+
+| Task | Open | What to check |
+| --- | --- | --- |
+| Choose an injection plan | [2D planner](https://athasfin.github.io/FloodPlan/#planner) | Apply the best feasible split at 350 bar. Export both simulators’ decisions. |
+| Examine economic risk | [Egg optimization](https://athasfin.github.io/FloodPlan/#optimization) | Inspect the $123,325 lead over the nearest tested alternative. |
+| Investigate field measurements | [Volve history](https://athasfin.github.io/FloodPlan/#volve) | Compare the daily and monthly records and review the allocation gaps. |
+| Reproduce the work | [Installation](#run-python-locally) · [Audit](AUDIT.md) · [Releases](https://github.com/athasfin/FloodPlan/releases) | Check the reference files before rebuilding. |
+
+**v1.0.0 scope** · Synthetic engineering screening and field-data diagnostics. The 2D planner, 3D Egg study and Volve observations use separate inputs. This release provides no field operating recommendation.
+
+## Volve field performance
 
 [Explore Volve](https://athasfin.github.io/FloodPlan/#volve) · [Review the source audit](floodplan/volve) · [Downloadable field records](results/volve)
 
@@ -24,7 +35,7 @@ The importer checks 15,634 daily well records against the monthly workbook. Oil 
 
 Data from [Equinor and the Volve licence partners](https://www.equinor.com/energy/volve-data-sharing), transformed under the Equinor Open Data Licence, with gross production from the [Norwegian Offshore Directorate](https://factpages.sodir.no/en/field/PageView/All/3420717). The Volve study evaluates recorded performance. The optimization below remains a separate synthetic experiment.
 
-## Week 6 · Risk-adjusted waterflood optimization
+## Risk-adjusted waterflood optimization
 
 [Explore the optimizer](https://athasfin.github.io/FloodPlan/#optimization) · [Reproduce the experiment](floodplan/opt) · [Inspect all 1,291 schedules](results/control/ranking.csv) · [See the full-simulator checks](https://github.com/athasfin/FloodPlan/actions/runs/53023829227)
 
@@ -40,9 +51,9 @@ Data from [Equinor and the Volve licence partners](https://www.equinor.com/energ
 
 Differential evolution and exhaustive scoring selected the same three-period schedule on 60 training geologies. The last two rates coincided. A separate 20-case calibration group set joint oil and cash-flow error bands. These covered 19/20 base histories and 20/20 selected histories in the test group. The wider bands trade precision for coverage.
 
-This is an open-loop screening study with illustrative economics and common injector rates. The simulator verified the winning candidate against the base case. Nearby schedules could rank differently under full simulation. Pressure safety and field performance remain unverified.
+This is an open-loop screening study with illustrative economics and common injector rates. The simulator verified the winning candidate against the base case. The [60 additional simulations](AUDIT.md) confirmed the ranking against all three nearest individual rate changes on the same 20 test geologies. Pressure safety and field performance remain unverified.
 
-## Week 5 · Machine learning surrogate
+## Machine learning surrogate
 
 [Compare the simulator and surrogate](https://athasfin.github.io/FloodPlan/#surrogate) · [Run and reproduce the model](floodplan/surrogate) · [Inspect held-out predictions](results/surrogate/holdout.csv) · [Review the timings](https://github.com/athasfin/FloodPlan/actions/runs/53022119591)
 
@@ -61,7 +72,7 @@ The hybrid ran **19.4× faster** than the full solver by median paired speedup o
 
 Try **Egg 25** on the dashboard. Compare water saturation at day 900, then switch to day 3,600 to inspect the largest final oil error in the test set. Every case includes full-simulator, reduced-physics and ML forecasts.
 
-## Week 4 · Geological uncertainty
+## Geological uncertainty
 
 [Explore the uncertainty dashboard](https://athasfin.github.io/FloodPlan/#uncertainty) · [Read the methods](ensemble/README.md) · [Inspect the forecasts](results/ensemble/forecast.csv) · [Check the full simulation run](https://github.com/athasfin/FloodPlan/actions/runs/53018847974)
 
@@ -76,7 +87,7 @@ Try **Egg 25** on the dashboard. Compare water saturation at day 900, then switc
 
 Move the time slider, overlay an individual case and change the production target. Switch between all 100 simulations and 50,000 Monte Carlo draws from their complete histories. The latter checks sampling accuracy. The 100 simulations determine the geological information available. The seven-layer Egg experiment is separate from the 35 strategies on the 2D planning grid.
 
-## Week 3 · External comparison
+## External comparison
 
 [Explore paired histories](https://athasfin.github.io/FloodPlan/#validation) · [Read the benchmark report](benchmark/README.md) · [Inspect the data](results/validation)
 
@@ -162,8 +173,8 @@ Rebuilding replaces generated tables and the HTML in the project folder. The sup
 Optional Docker launch from this folder uses the same Streamlit entry point.
 
 ~~~sh
-docker build -t floodplan:0.8.0 .
-docker run --rm -p 127.0.0.1:8501:8501 floodplan:0.8.0
+docker build -t floodplan:1.0.0 .
+docker run --rm -p 127.0.0.1:8501:8501 floodplan:1.0.0
 ~~~
 
 Open http://localhost:8501. The repository supplies a CI configuration for GitHub Actions. The static HTML also runs without a server.
@@ -256,13 +267,13 @@ This model omits gas, gravity, capillarity, compressibility, off-axis tensors, f
 
 | Check | Result in the packaged run |
 | --- | --- |
-| Independent tests | 54 passed, including field data checks, schedule ranking, surrogate evaluation, uncertainty, Monte Carlo, two-axis pressure, series resistance, inverse pressure scaling, single-step storage, symmetry, CSV validation and 1D displacement |
+| Independent tests | 58 passed, including field data checks, schedule ranking, surrogate evaluation, uncertainty, Monte Carlo, two-axis pressure, series resistance, inverse pressure scaling, single-step storage, symmetry, CSV validation and 1D displacement |
 | v0.2 regression with original controls | All 1,295 records reproduced for oil, water, running peak and recovery, within 10⁻⁶ in each recorded unit |
 | Worst absolute phase residual over 35 reference plans | 2.64 × 10⁻⁸ rm³, below the 10⁻⁵ rm³ gate |
 | Worst local pressure-equation imbalance | 7.11 × 10⁻¹² rm³/day or less |
 | Time refinement over all plans | Maximum oil difference 0.0752%, maximum peak difference 2.349 bar. No change to the 350-bar classification or highest-margin feasible plan |
 
-An initial test with pressure updates every ten days from the start differed by up to 9.24 bar from five-day updates. That exceeded the 5-bar tolerance. The current tighter startup schedule resolves the early pressure rise more closely. The comparison now halves both time intervals and the transport safety factor (0.25 days, then 5 days, factor 0.325). The oil tolerance is 2% relative to the finer run. The peak tolerance stays at 5 bar. See [all comparisons](results/refinement.csv) and [test log](results/checks.txt).
+An initial test with pressure updates every ten days from the start differed by up to 9.24 bar from five-day updates. That exceeded the 5-bar tolerance. The current tighter startup schedule resolves the early pressure rise more closely. The comparison now halves both time intervals and the transport safety factor (0.25 days, then 5 days, factor 0.325). The v1 regression limits are 0.1% oil relative to the finer run and 2.5 bar peak difference. See [all comparisons](results/refinement.csv) and [test log](results/checks.txt).
 
 The v0.2 fixture comes from the archived project history.csv. It checks compatibility. Rock sensitivity comparisons use the improved time controls throughout. The time study estimates sensitivity to the chosen updates. Spatial convergence and field performance remain unverified. The [separate Egg study](ensemble/README.md) includes 100 realizations and three temporal refinement checks.
 
@@ -283,7 +294,7 @@ The 36 reporting intervals each last 30 days. At interval end day t, cash flow =
 
 1. Test spatial convergence and add capillarity and well control switching. The 2D planner retains fixed pressure cells. The 3D Egg extension uses Peaceman well indices and scheduled injection rates.
 2. Evaluate the interval on fresh geologies and compare the hybrid with alternative surrogates across injection schedules. Keep the existing test set frozen.
-3. Add well-specific allocation, BHP limits, water capacity and shut-in choices. Test near-optimal schedules with the full simulator. Closed-loop control requires measurement updates and repeat optimization.
+3. Add well-specific allocation, BHP limits, water capacity and shut-in choices. Expand full simulation to joint rate changes and independent geologies. Closed-loop control requires measurement updates and repeat optimization.
 4. Obtain reconciled injection allocation, bottom-hole pressures and field PVT before attempting a Volve history match. Test calibrated forecasts on a separate field.
 
 ## Technical reading

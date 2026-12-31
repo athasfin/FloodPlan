@@ -1,3 +1,7 @@
+104 Volve months and 5 views passed
+Control scores and all held-out NPV curves passed
+20 unseen cases, 4 map dates and 2 field variables passed
+100 Egg models, 7 measures, 2 estimators and target tracking passed
 Playback, pause, end-of-run and reset passed
 <b class="good">Within pressure limit</b> &nbsp; · &nbsp; 15 of 35 feasible. Best tested split at 300 m³/day sends 40% north and yields $49.53M.
 PASS

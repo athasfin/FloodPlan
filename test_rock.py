@@ -104,8 +104,15 @@ class Storage(unittest.TestCase):
         path = ROOT/'samples/rock.csv'
         lines = path.read_text().splitlines()
         grid = RockGrid.read(StringIO('\n'.join(lines[:1]+lines[:0:-1])))
+        parsed = RockGrid.from_csv(path)
         for name in ['kx','ky','phi','pv']:
-            np.testing.assert_array_equal(getattr(grid,name),getattr(REFERENCE,name))
+            # Permuting rows must be exact. Recomputed trig/exp values vary by CPU.
+            np.testing.assert_array_equal(getattr(grid,name),getattr(parsed,name))
+            np.testing.assert_allclose(getattr(grid,name),getattr(REFERENCE,name),
+                                       rtol=32*np.finfo(float).eps,atol=0)
+        for i,row in enumerate(csv.DictReader(lines)):
+            for key,name in [('kx_md','kx'),('ky_md','ky'),('phi','phi')]:
+                self.assertEqual(float(row[key]),getattr(grid,name)[i])
         for rows in [lines[:-1],lines+[lines[1]],lines+['99,1,1,1,.2'],
                      lines+['1,1,1,1'],lines[1:],['row,column,phi,kx_md,ky_md']]:
             with self.assertRaises(ValueError):

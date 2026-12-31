@@ -92,9 +92,13 @@ class Plan:
 
 def simulate(plan, refresh=10, cfl=.65, periods=36, k=None, *, rock=None, startup=.5, legacy=False):
     """30-day reports, pressure intervals capped by startup for the first month."""
+    if any(isinstance(v, (bool, np.bool_)) for v in (plan.rate,plan.north,refresh,cfl,startup,periods)):
+        raise ValueError("Boolean time or injection control")
     if not (0 < plan.rate <= 10000 and 0 <= plan.north <= 1 and
             0 < startup <= 30 and 0 < refresh <= 30 and 0 < cfl <= 1 and isinstance(periods, (int, np.integer)) and periods > 0):
         raise ValueError('Invalid plan or time controls')
+    if periods > 2000000 or refresh < periods*30./2000000 or startup < 30./2000000:
+        raise ValueError("Pressure work exceeds the transport budget")
     if k is not None and rock is not None:
         raise ValueError('Use rock or legacy isotropic k, never both')
     if rock is None:
@@ -123,7 +127,7 @@ def simulate(plan, refresh=10, cfl=.65, periods=36, k=None, *, rock=None, startu
                 outgoing[PRO] += prod
                 # Bound on dfw/dSw is below 4 for the specified fluid.
                 needed = block * 4 * np.max(outgoing / pv) / cfl
-                if not np.isfinite(needed) or needed > 100000 or substeps >= 2000000:
+                if not np.isfinite(needed) or needed > 100000 or substeps + max(1,np.ceil(needed)) > 2000000:
                     raise ArithmeticError('Excessive transport work. Check pore volumes and time controls.')
                 steps = max(1, int(np.ceil(needed)))
                 substeps += steps

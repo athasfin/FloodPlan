@@ -26,7 +26,9 @@ def evaluate():
                injected_rm3=float(240*schedule(u).sum()))
     rows = {}
     for label,t,m,controls in [("base",baseline,base,BASE),("chosen",y,p,u)]:
-        ref,ml = cash(t,controls),cash(m,controls)
+        ml = cash(m,controls)
+        ref = np.full_like(ml,np.nan)
+        ref[TEST] = cash(t[TEST],controls)
         out[label] = dict(test=stats(ref[TEST,-1]).tolist(),pred=stats(ml[TEST,-1]).tolist(),
                           train_pred=stats(ml[TRAIN,-1]).tolist(),
                           oil_mae=float(abs(t[TEST,-1]-m[TEST,-1]).mean()),
@@ -56,9 +58,10 @@ def evaluate():
 
 
 def bundle():
+    from .neighbors import compare
     summary,rows = evaluate()
     ranking = np.loadtxt(OUT/"ranking.csv",delimiter=",",skiprows=1)
-    return dict(results=summary,paths=rows,ranking=ranking.round(7).tolist())
+    return dict(neighbors=compare(),results=summary,paths=rows,ranking=ranking.round(7).tolist())
 
 
 if __name__=="__main__":

@@ -13,6 +13,9 @@ BASE = np.ones(3)
 def cash(oil,u):
     """Cumulative discounted project cash flow in million USD."""
     liquid = 240*schedule(u)
+    oil = np.asarray(oil,float)
+    if oil.ndim not in (1,2) or oil.shape[-1]!=120 or not oil.size or not np.isfinite(oil).all():
+        raise ValueError("Require 120 finite cumulative oil observations per trajectory")
     inc = np.diff(oil,axis=-1,prepend=0)
     return (np.cumsum((300*inc-9*liquid-12*(liquid-inc))*DISCOUNT,axis=-1)-CAPITAL)/1e6
 
@@ -82,21 +85,23 @@ def optimize(base,weights):
 def band(truth,model,u):
     """90% simultaneous path bands for oil and discounted cash, per schedule."""
     e = np.abs(truth-model).max(1)/1000
-    d = np.abs(cash(truth,u)-cash(model,u)).max(1)/.3
+    ids = np.r_[CAL,TEST]
+    d = np.full_like(e,np.nan,dtype=float)
+    d[ids] = np.abs(cash(truth[ids],u)-cash(model[ids],u)).max(1)/.3
     scores = np.maximum(e,d)
     rank = int(np.ceil(.90*(len(CAL)+1)))
     q = np.sort(scores[CAL])[rank-1]
     return dict(oil_half_width=1000*q,npv_half_width=.3*q,
                 paths=int(sum(scores[TEST]<=q)),
                 oil_endpoint=int(sum(abs(truth[TEST,-1]-model[TEST,-1])<=1000*q)),
-                npv_endpoint=int(sum(abs(cash(truth,u)[TEST,-1]-cash(model,u)[TEST,-1])<=.3*q)))
+                npv_endpoint=int(sum(abs(cash(truth[TEST],u)[:,-1]-cash(model[TEST],u)[:,-1])<=.3*q)))
 
 
 def load_data(name,ids):
     a = np.loadtxt(OUT/(name+".csv"),delimiter=",",skiprows=1,ndmin=2)
     if a.shape!=(len(ids),247) or not np.isfinite(a).all() or set(a[:,0])!=set(ids):
         raise ValueError("Incomplete run")
-    if a[:,4:6].max()>=1e-5 or np.diff(a[:,7:].reshape(-1,120),axis=1,prepend=0).min() < -1e-5:
+    if a[:,4:6].min()<0 or a[:,4:6].max()>=1e-5 or np.diff(a[:,7:].reshape(-1,120),axis=1,prepend=0).min() < -1e-5:
         raise ValueError("Simulator residuals or volumes")
     for row in a:
         np.testing.assert_allclose(row[7:127]+row[127:],np.cumsum(240*schedule(row[1:4])),rtol=0,atol=2e-5)

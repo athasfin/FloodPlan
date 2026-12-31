@@ -130,11 +130,14 @@ class Egg:
         return q,qi,qp,np.max(abs(mat@u-rhs))
 
     def simulate(self, days=3600, refresh=10, cfl=.78, *, observe=None, rates=None):
-        if not (days>0 and days%30==0 and 0<cfl<=1 and 0<refresh<=30):
+        if (any(isinstance(v,(bool,np.bool_)) for v in (days,cfl,refresh)) or
+                not isinstance(days,(int,np.integer)) or
+                not (0<days<=60000000 and days%30==0 and 0<cfl<=1 and days/2000000<=refresh<=30)):
             raise ValueError("Invalid time controls")
         rates = np.full(days//30,RATE) if rates is None else np.asarray(rates,float)
         if rates.shape != (days//30,) or not np.isfinite(rates).all() or rates.min()<=0:
             raise ValueError("Supply one positive per-injector rate per reporting interval")
+        substeps = 0
         injected = 0.
         sw = np.full(self.n,.1)
         i,j,v = self.i,self.j,self.v
@@ -157,7 +160,11 @@ class Egg:
                 stiffness = 6*outgoing
                 stiffness[iv] += 3.1*self.gravity
                 stiffness[jv] += self.gravity
-                steps = max(1,int(np.ceil(block*stiffness.max()/PV/cfl)))
+                needed = max(1.,float(np.ceil(block*stiffness.max()/PV/cfl)))
+                if not np.isfinite(stiffness).all() or substeps + needed > 2000000:
+                    raise ArithmeticError("Excessive transport work or invalid flux")
+                steps = int(needed)
+                substeps += steps
                 dt = block/steps
                 for _ in range(steps):
                     w,o = phases(sw)

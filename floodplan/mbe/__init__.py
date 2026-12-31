@@ -71,7 +71,7 @@ class Tank:
 
     def solve(self,p,bo,bg,rs,bw,np_o,gp,wp,wi,gi,we):
         p,bo,bg,rs,bw,no,gp,wp,wi,gi,we=vectors(p,bo,bg,rs,bw,np_o,gp,wp,wi,gi,we)
-        if not (0<=self.swi<1 and min(self.cf,self.cw,self.gas_cap)>=0):
+        if not (np.isfinite([self.cf,self.cw,self.gas_cap]).all() and 0<=self.swi<1 and min(self.cf,self.cw,self.gas_cap)>=0):
             raise ValueError('Invalid tank properties')
         if np.any(np.array([p,bo,bg,bw])<=0) or np.any(rs<0):
             raise ValueError('Invalid PVT data')
@@ -107,4 +107,6 @@ def cole(bg,gp,wp,bw):
     bg,gp,wp,bw=vectors(bg,gp,wp,bw)
     if np.any(bg<=0) or np.any(bw<=0):
         raise ValueError('Invalid volume factor')
+    if any(x[0]!=0 or np.any(np.diff(x)<0) for x in (gp,wp)):
+        raise ValueError("Gas and water totals must start at zero and never decrease")
     return ratio(gp*bg+wp*bw,bg-bg[0])
