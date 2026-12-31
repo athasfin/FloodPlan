@@ -1,2 +1,210 @@
 # FloodPlan
-Integrated reservoir engineering platform for multiphase flow simulation, material balance analysis, anisotropic permeability modeling and waterflood optimization using Python.
+
+**Integrated reservoir simulation, material balance and waterflood screening**  
+Version 0.3.1 · Undergraduate research prototype · Synthetic data only
+
+[![Engineering checks](https://github.com/athasfin/FloodPlan/actions/workflows/check.yml/badge.svg)](https://github.com/athasfin/FloodPlan/actions/workflows/check.yml)
+[Download the project](https://github.com/athasfin/FloodPlan/archive/refs/heads/main.zip) · [Simulation code](floodplan/sim) · [Verification results](#verification-results)
+
+How much water should each injector receive when reservoir pressure limits the total rate? FloodPlan compares 35 fixed injection strategies using a two-phase finite-volume simulator. Each plan includes pressure and saturation maps, production histories, a material balance check and a discounted operating margin.
+
+![Synthetic waterflood with permeability and porosity maps, final saturation and oil production](FloodPlan_preview.png)
+
+## Start in one minute
+
+Download the ZIP above and extract the full folder. Double-click **FloodPlan.html** in a modern browser. No Python installation is required for the offline view. Use the **Diagnostics** link to switch between nine classical plots. Switch between pressure, saturation, Kx, Ky, Ky/Kx, porosity and per-cell pore volume. Hover over cells to read values, press **Play** or move the day slider and compare the solid selected production curve with the dashed 300 m³/day base. The top metrics and plan rankings always refer to the end of the run. The map and material balance follow the slider.
+
+Change the pressure ceiling to 340 bar and then 300 bar. Click **Apply best feasible plan** after editing constraints. Export a CSV of the new ranking. Rates, maps and histories come from precomputed simulations. Changing the economics only recalculates discounted margins. If the screen rejects every plan there is no recommendation.
+
+## Which injection split passes the pressure screen?
+
+At **400 m³/day**, sending half of the water to each injector produces a peak cell pressure of **366.95 bar**. Sending 60% north and 40% south reduces that peak to **346.73 bar**. This shift directs more water to the more permeable northern pathway. It sacrifices about 4,194 rm³ of oil at this rate to satisfy the illustrative 350-bar screen.
+
+| Day 1,080 | Base | Highest margin among 16 feasible plans |
+| --- | ---: | ---: |
+| Total injection, rm³/day | 300 | 400 |
+| North share | 50% | 60% |
+| Oil produced, rm³ | 194,008 | 206,131 |
+| Water produced, rm³ | 129,992 | 225,869 |
+| Recovery | 51.32% | 54.53% |
+| Peak cell pressure, bar | 325.30 | 346.73 |
+| Discounted operating margin, USD million | 48.76 | 50.83 |
+
+The selected plan produces 12,123 additional rm³ of oil and 95,877 additional rm³ of water relative to the base. The margin gain depends on all three assumed unit values. The screen compares 35 constant controls in one synthetic reservoir. The 350-bar threshold has no field safety interpretation.
+
+### Separate the effects of permeability and storage
+
+In **What changes with the rock?**, select 400 m³/day. The four runs below use the same 50/50 split and total pore volume. The reference Kx is unchanged. In the isotropic runs Ky equals Kx. The porosity experiment redistributes storage while keeping its total fixed.
+
+| Permeability | Porosity | Peak bar | Oil, rm³ | First 30-day report above 1% water cut |
+| --- | --- | ---: | ---: | ---: |
+| Isotropic | Uniform | 339.86 | 205,783 | Day 210 |
+| Isotropic | Variable | 339.77 | 211,113 | Day 240 |
+| Directional | Uniform | 367.06 | 205,145 | Day 210 |
+| Directional | Variable | 366.95 | 210,325 | Day 240 |
+
+Here, decreasing Ky raises peak pressure by about 27 bar at either porosity setting. Moving more storage into the channel delays the first report over 1% water cut by one reporting interval. This is a result for these prescribed rock maps. An observed field could behave differently. See [factorial runs](results/sensitivity.csv) and [plan results](results/plans.csv).
+
+## Run Python locally
+
+In Windows Explorer, open the **extracted folder containing build.py**. Type powershell in its address bar. Run each line in order. Python 3.12 is recommended. Each project uses its own environment.
+
+~~~powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r web.txt
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m streamlit run app.py
+~~~
+
+For the numerical engine alone, install requirements.txt and use the standard-library test runner. In the following examples python refers to the project interpreter. Windows users can substitute .\.venv\Scripts\python.exe.
+
+~~~sh
+python -m pip install -r requirements.txt
+python -B build.py
+python -B -m unittest discover -v
+python -B verify.py
+python -B preview.py
+node check_ui.js
+~~~
+
+Node is only needed for the dashboard logic test. The separate Chromium test checks playback, mobile and desktop layout, changing the pressure limit and the downloaded ranking. To reproduce it locally, run the following in the same environment.
+
+~~~sh
+python -m pip install "playwright>=1.49,<2"
+python -m playwright install chromium
+python check_browser.py
+~~~
+
+Rebuilding replaces generated tables and the HTML in the project folder. The supplied samples are synthetic. Running examples.py regenerates the oil, gas and well examples. Keep user data separately. The optional local Streamlit app accepts per-module CSVs with the exact sample headers. It does not commit uploaded records to the repository. Do not publish confidential data.
+
+Optional Docker launch from this folder uses the same Streamlit entry point.
+
+~~~sh
+docker build -t floodplan:0.3.1 .
+docker run --rm -p 127.0.0.1:8501:8501 floodplan:0.3.1
+~~~
+
+Open http://localhost:8501. The repository supplies a CI configuration for GitHub Actions. The static HTML also runs without a server.
+
+## Run your own rock grid
+
+1. Copy [samples/rock.csv](samples/rock.csv) to a private location. Keep the header exactly as supplied. Use one row per cell, coordinates starting at 1, permeability in mD, and porosity as a fraction. The loader rejects incomplete grids, repeated cells, transposed array shapes, invalid coordinates, nonpositive permeability and porosity outside (0,1).
+2. Open **Custom grid** in the local Streamlit app, or use the command below. The example runs the selected 60/40 plan. Supply a new output directory on each run. The command leaves the offline planning dashboard unchanged.
+3. Inspect history.csv, final_grid.csv and summary.csv. The private/ directory is ignored by Git and Docker. Keep all confidential inputs outside the tracked samples and results directories.
+
+~~~sh
+python -B run_case.py --grid samples/rock.csv --rate 400 --north 0.60 --out private/run1
+~~~
+
+~~~python
+from floodplan.sim import Plan, RockGrid, simulate
+
+rock = RockGrid.from_csv("samples/rock.csv")
+rows = simulate(Plan(400, 0.60), rock=rock)
+print(rows[-1]["peak"], rows[-1]["rf"])
+~~~
+
+The grid constructor also accepts scalars, flat 315-element arrays or 15 × 21 matrices for each of kx, ky and phi. The old k argument selects isotropic permeability and uniform 20% porosity. To repeat the v0.2 time controls, set startup=10 as well. Running build.py regenerates the synthetic rock template and reference results.
+
+## How the modules connect
+
+1. **floodplan/mbe** estimates oil inventory and support fractions from pressure, PVT and production histories. The historical tank, dry gas and monitoring examples test three different problems. They are not observations from the incompressible 2D case.
+2. **floodplan/sim** supplies a common Corey fluid to both an analytical 1D displacement calculation and a 2D finite-volume model. The 2D pressure solve feeds conservative water transport. Each plan yields pressures, saturations, phase volumes and errors.
+3. **floodplan/opt** evaluates discounted operating cash flows. build.py enumerates rates and splits and packages simulator histories and phase1.py cross-plots. The browser repeats the pricing and constraint logic for interactive edits.
+4. **Surrogate and uncertainty** are future work. One deterministic field is insufficient evidence of a regional predictor. The 35 control plans do not represent 35 geological realizations.
+
+## Phase 1 equations and sample schema
+
+Use days, absolute bar, standard m³ (Sm³), reservoir m³ (rm³) and consistent volume ratios. The first observation is time zero. In the examples, pressure and PVT are synthetic averages at each survey. Providing wellhead or flowing pressure in place of average reservoir pressure invalidates a tank interpretation.
+
+### Oil material balance
+
+samples/oil.csv includes day, p, bo, bg, rs, bw, np_o, gp, wp, wi, gi and we. Lowercase bo, bg and bw denote current formation volume factors in rm³/Sm³. rs is solution gas per surface oil. np_o, gp and wp are cumulative surface oil, gas and water production. wi and gi are cumulative surface water and gas injection. we is cumulative influx already expressed in rm³. Index i denotes the initial state. We assume an equilibrated tank with appropriate representative properties for injected fluids.
+
+~~~text
+F_gross = Np Bo + (Gp − Np Rs) Bg + Wp Bw
+F_net   = F_gross − Wi Bw − Gi Bg
+Eo      = Bo − Boi + (Rsi − Rs) Bg
+Eg      = Boi (Bg/Bgi − 1)
+Efw     = (1 + m) Boi (cf + Swi cw) (pi − p) / (1 − Swi)
+E       = Eo + m Eg + Efw
+Y       = F_net − We
+N       = sum(E Y) / sum(E²)
+~~~
+
+This Havlena–Odeh variant estimates the through-origin slope for **specified** gas-cap ratio m and specified aquifer support. It does not jointly identify m, influx and OOIP. The synthetic oil example has known N = 300,000 Sm³, m = 0.10, Swi = 0.20, rock compressibility 4×10⁻⁵ per bar and water compressibility 3×10⁻⁵ per bar. The sample generation and inverse calculation are a known-answer check. They provide no field validation.
+
+Drive fractions divide oil/solution expansion, gas-cap expansion, rock expansion, connate-water expansion, influx and injection by gross withdrawal. Inspect the residual before trusting a fit. Pressure reversal may give signed contributions. Zero denominators are blank. Campbell uses F_net/E versus Np with influx uncorrected. For the separate dry gas sample, the conventional Cole quantity is (Gp Bg + Wp Bw)/(Bg − Bgi) versus Gp. It assumes no injection and negligible rock expansion. A trend alone cannot diagnose an aquifer uniquely.
+
+### Aquifer functions
+
+Use average tank pressure as an approximate boundary pressure here. Each example coefficient is illustrative. No calibration has been attempted.
+
+- Schilthuis rate = J (pi − p), J = 0.5 rm³/day/bar. Trapezoidal integration between surveys.
+- Hurst modified steady rate = C (pi − p) / ln(t/time_scale), C = 2 rm³/day/bar, time_scale = 3 days. Set the initial rate to zero. Reject noninitial t ≤ time_scale. This is the modified steady-state formulation, not a full van Everdingen–Hurst superposition.
+- Carter–Tracy uses dimensionless time tD = t / 10 days and B = 10 rm³/bar. Each update adds ΔtD [B Δp − We(previous) pD′] / [pD − tD(previous) pD′]. The implementation differentiates the rational infinite-acting pressure approximation through tD = 100 and uses a logarithmic late-time expression after that. Survey spacing and selected parameter values matter.
+
+### Injection and production diagnostics
+
+samples/wells.csv uses interval-average water injection qi, producer oil qo and water qw in consistent m³/day, bottom-hole injector pressure bhp and average reservoir pressure pavg in bar. Rates in row j apply to the interval ending on day j. Hall integrates positive-injection periods of (bhp − pavg) dt against cumulative injected volume. The sample changes imposed resistance after day 360. A slope change needs operational corroboration. Chan uses WOR = qw/qo and its ordinary time derivative on contiguous valid runs. The log plot omits nonpositive points. Signed derivatives are retained in results/diagnostics.csv. No automated coning or channeling labels are assigned.
+
+### Buckley–Leverett
+
+For mobile saturation s = (Sw − 0.20)/0.60 bounded to [0,1], krw = 0.35 s², kro = 0.85 (1 − s)². Viscosities are 0.6 and 3 cP respectively. Water fractional flow is water mobility divided by total mobility. The Welge slope maximizes fw/(Sw − Swi) for this fluid. Its reciprocal gives 0.4365304 pore volumes injected at breakthrough. Multiplying by PV/rate gives 515.65 days at 400 rm³/day for a hypothetical uniform line with PV = 472,500 rm³.
+
+The explicit 1D test starts at Swi and records when the last cell crosses half the saturation jump. Relative timing error fell from 3.51% at 50 cells to 0.316% at 800 cells. This threshold is a numerical front marker. It differs from first detectable water. It does not verify the 2D solver against an independent simulator.
+
+## 2D experiment and units
+
+The model is a horizontal 21 × 15 Cartesian grid. Each cell measures 25 m × 25 m × 12 m. Origin is the northwest cell. Injection cells are at (row, column) (4, 2) and (12, 2). Producing cells are (4, 20) and (12, 20). Both producer cells are fixed at 200 bar. External boundaries are closed. The default total pore volume is 472,500 rm³ and the initial reservoir oil volume is 378,000 rm³. The historical surface tank is a separate case.
+
+### Pressure and water transport
+
+- The tensor is diagonal in the grid axes. Kx controls flow between columns and Ky between rows. The synthetic high-Kx channel and low-Kx baffle retain the previous geometry. Ky/Kx varies smoothly from 0.253 to 0.750. Porosity varies from 13.13% to 25.13% using a centred log-permeability trend plus a sinusoidal variation. See [rock.py](floodplan/sim/rock.py) for the exact construction.
+- For a square cell, set a = K_normal × total mobility on each side of a face. Face conductance is C × thickness × 2/(1/a_left + 1/a_right). C converts mD, cP and bar to m³/day with SI geometry. This is the harmonic average of total conductivity. The sparse pressure equation balances all outward face fluxes against each prescribed injection rate. Producer rates follow from the inward fluxes.
+- Each water flux uses the upstream fractional flow times total face flux. Water enters the injection cells at unit water fraction. Producers withdraw water at the local fractional flow times their liquid rate. Incompressibility forces total production to equal total injection.
+- The saturation increment is Δt × net water inflow / PV_i, where PV_i = 7,500 × φ_i rm³. For every pressure block choose enough equal transport substeps that 4 Δt max_i(outflow_i / PV_i) ≤ 0.65. Outflow includes production. Four bounds the derivative of the specified water fractional-flow function. The most restrictive cell controls the time step.
+- Pressure is recomputed every half day for the first 30 days, then every ten days. Transport uses the latest pressure fluxes. The reported peak is the largest sampled pressure across all pressure solves. No interpolation is used to infer the exact continuous peak.
+- Oil inventory is Σ PV_i(1 − Sw_i). Recovery divides cumulative produced oil by the initial inventory. Water storage change is Σ PV_i(Sw_i − Swi). At each transport update the code checks the saturation bounds and tracks both cumulative phase residuals. Each pressure solve records the maximum absolute cell flux imbalance.
+
+This model omits gas, gravity, capillarity, compressibility, off-axis tensors, fracture flow, well indices and wellbore pressure losses. Cell pressures cannot substitute for measured bottom-hole pressures. The scalar tank estimate is independent of the incompressible model.
+
+### Verification results
+
+| Check | Result in the packaged run |
+| --- | --- |
+| Independent tests | 22 passed, including two-axis pressure, series resistance, inverse pressure scaling, single-step storage, symmetry, CSV validation and 1D displacement |
+| v0.2 regression with original controls | All 1,295 records reproduced for oil, water, running peak and recovery, within 10⁻⁶ in each recorded unit |
+| Worst absolute phase residual over 35 reference plans | 2.49 × 10⁻⁸ rm³, below the 10⁻⁵ rm³ gate |
+| Worst local pressure-equation imbalance | 1.20 × 10⁻¹¹ rm³/day or less |
+| Time refinement over all plans | Maximum oil difference 0.0792%, maximum peak difference 1.042 bar. No change to the 350-bar classification or highest-margin feasible plan |
+
+An initial test with pressure updates every ten days from the start differed by up to 9.24 bar from five-day updates. That exceeded the 5-bar tolerance. The current tighter startup schedule resolves the early pressure rise more closely. The comparison now halves both time intervals and the transport safety factor (0.25 days, then 5 days, factor 0.325). The oil tolerance is 2% relative to the finer run. The peak tolerance stays at 5 bar. See [all comparisons](results/refinement.csv) and [test log](results/checks.txt).
+
+The v0.2 fixture comes from the archived project history.csv. It checks compatibility. Rock sensitivity comparisons use the improved time controls throughout. The time study estimates sensitivity to the chosen updates. Spatial convergence of the full 2D solution, external simulator agreement and field performance remain unverified.
+
+The 36 reporting intervals each last 30 days. At interval end day t, cash flow = 300 × oil − 9 × water injected − 12 × produced water, in USD using interval volumes at reservoir conditions. Discount by (1 + 0.10)^(t/365). These are assumed net values per rm³, not quoted prices per stock-tank barrel. Capital cost, taxes, fixed costs and terminal value are excluded. The objective is discounted operating margin. There is no shut-in option. The pressure constraint is checked at pressure solves.
+
+## Data and verification map
+
+- results/grid.csv holds Kx, Ky, porosity, Ky/Kx and PV. results/history.csv holds cumulative oil, water, injected and stored change in rm³. qo and qw are interval-average rm³/day. wc, rf and north are fractions. Peak and errors are running values. Day zero has no interval rates.
+- results/plans.csv contains the 35 reference rankings before sorting. results/data.json contains display maps and report series. Pressure is rounded to 0.001 bar, saturation to five decimals. Conservation uses the unrounded states.
+- results/tank.csv, cole.csv, diagnostics.csv, welge.csv and front.csv contain the Phase 1 calculations. Rebuild with python phase1.py or rebuild the integrated dashboard with python build.py.
+- verify.py reruns all archived and refined cases. Tests use unittest and are pytest-compatible. The packaged run used Python 3.12 with unittest. check_ui.js checks dashboard calculations and generated markup with a simulated DOM. The Streamlit routes were exercised with stubbed widgets. See the [Actions logs](https://github.com/athasfin/FloodPlan/actions) for hosted test results. The browser job checks the standalone HTML. Docker and Streamlit rendering require separate checks.
+
+## Next research gates
+
+1. Add capillary pressure, Peaceman well indices and well control switching. Compare rate, pressure, cumulative production, breakthrough and mass residuals against an equivalent OPM Flow deck. Predefine tolerances before examining differences. Then use the standard 3D Egg Model. The current synthetic case is not Egg.
+2. Use multiple realizations. Split by geology before generating training and evaluation windows. Compare an inexpensive reduced-order baseline against an FNO or graph surrogate. Report field errors, breakthrough error, mass residuals, held-out inference time and quantile calibration. Define empirical percentiles and petroleum exceedance labels separately.
+3. Optimize time-dependent schedules under uncertainty, including injection constraints, production limits, BHP, water handling, capital costs and shut-in choices. Re-simulate proposed optima on held-out realizations. A closed-loop claim also requires measurement updates and repeat optimization.
+4. Use Volve or Norne as a separate field study after verifying pressure, PVT, well histories, injection allocation and redistribution rights. No field data are distributed here.
+
+## Technical reading
+
+- [DuMuX handbook, two-point flux and grid orthogonality](https://dumux.org/docs/handbook/releases/3.2/dumux-handbook.pdf#page=35) and [SINTEF, solvers for incompressible immiscible flow](https://www.sintef.no/contentassets/8af8db2e42614f7fb94fb0c68f5bc256/mrst-book-2016.pdf)
+
+- [Whitson static material balance](https://manual.whitson.com/modules/material-balance/static_mb/) and [Pletcher, SPE 75354](https://blasingame.engr.tamu.edu/z_zCourse_Archive/P324_03A/Lecture_Refs_%28pdf%29/P324_Mod2_01_Pletcher_%28Add%29.pdf)
+- [Aquifer influx equations and response approximation](https://conference.umat.edu.gh/wp-content/uploads/2020/08/Comparison-of-Analytical-and-Numerical-Water-Influx-Models-in-Bottom-Water-Reservoir.pdf) and [Hurst modified steady-state and Carter–Tracy notes](https://www.opacourses.com/uploads/blogitem/pdf/45464290.pdf)
+- [SPE Hall plot application](https://jpt.spe.org/conformance-control-and-proactive-reservoir-management-improve-deepwater-production) and [Chan, SPE 30775](https://doi.org/10.2118/30775-MS)
+- [Welge construction](https://perminc.com/resources/fundamentals-of-fluid-flow-in-porous-media/chapter-4-immiscible-displacement/buckley-leverett-theory/) and [SINTEF incompressible flow](https://www.sintef.no/projectweb/mrst/modules/incomp/)
+- [Egg benchmark paper](https://doi.org/10.1002/gdj3.21) and [OPM reference manual](https://opm-project.org/wp-content/uploads/2023/06/OPM_Flow_Reference_Manual_2023-04_Rev-0_Reduced.pdf)

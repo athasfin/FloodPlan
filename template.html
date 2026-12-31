@@ -1,0 +1,251 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FloodPlan · Waterflood screening</title>
+<meta name="theme-color" content="#080e1b">
+<style>
+:root{color-scheme:dark;--ink:#edf6ff;--dim:#a2b5cf;--line:#253450;--cyan:#59e8db;--lilac:#b1a2ff;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;background:radial-gradient(ellipse 750px 500px at 80% 0%,#241d4a88,transparent),radial-gradient(ellipse 600px 480px at 8% 0%,#073e4b70,transparent),#080e1b}
+header{background:#091120ed;border-bottom:1px solid var(--line)}
+main,.top{width:min(1220px,92%);margin:auto}
+.row,.top,.brand,nav,.actions,.playback{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row,.top{justify-content:space-between}
+.top{padding:15px 0}
+.brand{font-size:22px;font-weight:750;letter-spacing:-.8px;gap:10px}
+.brand svg{width:36px;filter:drop-shadow(0 0 8px #31cfec45)}
+nav{gap:25px;font-size:13px;font-weight:550}
+nav a{color:var(--dim);text-decoration:none}
+a,nav a:hover,.legend b,summary,.good{color:var(--cyan)}
+.bad,.kpis .bad b{color:#ff987e}
+.badge,#stamp,#day,.eyebrow{font:600 11px/1.5 var(--mono);letter-spacing:1.25px;text-transform:uppercase;color:var(--cyan)}
+.badge{border:1px solid #29415a;border-radius:24px;background:#101d31;padding:5px 12px}
+.badge:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--cyan);margin-right:9px;box-shadow:0 0 9px var(--cyan)}
+.intro{padding:26px 0;position:relative;isolation:isolate;overflow:hidden}
+#contours{position:absolute;right:3%;top:0;height:100%;width:54%;z-index:-1;pointer-events:none;opacity:.62}
+h1,h2,p{margin:0}
+h1{font-size:clamp(29px,3.2vw,42px);font-weight:680;letter-spacing:-1.7px;line-height:1.35}
+h2{font-size:17px;font-weight:640;letter-spacing:-.35px}
+p{font-size:14px;color:var(--dim)}
+small,label{font-size:12px;font-weight:550;letter-spacing:.18px;color:var(--dim)}
+button,select,input{font:inherit;max-width:100%;color:var(--ink);background:#0a1426;border:1px solid #344768;border-radius:9px;padding:9px 12px}
+button,select,summary{cursor:pointer}
+button,.row select{font-size:13px}
+button{font-weight:640}
+button:hover,select:hover{border-color:var(--cyan)}
+:focus-visible{outline:2px solid var(--lilac);outline-offset:3px}
+.primary{background:linear-gradient(105deg,#51e9d4,#75cdff);border:0;color:#061b2a;box-shadow:0 3px 24px #29dfea11}
+.primary:hover{filter:brightness(1.1)}
+button:disabled{opacity:.48;cursor:default}
+.box{padding:20px;border:1px solid var(--line);background:linear-gradient(120deg,#121e32,#0e1729);border-radius:16px;min-width:0;margin-bottom:16px;scroll-margin-top:12px}
+.grid{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.controls,.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.controls{align-items:end}
+.controls input,.controls select{display:block;margin-top:6px;width:100%;height:42px;font-size:15px}
+.controls button{height:42px}
+#status{margin-top:15px;font-size:13px;padding:10px 14px;color:#cee0ec;border-radius:8px;background:#091525;border-left:2px solid #7394bb}
+details{margin-top:12px}
+summary{font-weight:550;font-size:13px}
+details p,#impact,#interpret{margin-top:12px}
+.kpis .box{padding:15px 18px 3px;overflow:hidden;position:relative}
+.kpis b{display:block;font-size:clamp(20px,2.05vw,30px);font-weight:640;letter-spacing:-.85px;overflow-wrap:anywhere}
+.kpis .accent{border-color:#2a706f;background:linear-gradient(130deg,#10343d,#101d2f)}
+.accent b{color:var(--cyan)}
+.subtitle{font-size:12px;color:#b6c8df}
+.spark{height:34px;width:100%;display:block;margin-top:10px}
+#map{margin:17px auto 12px;max-width:475px;border-radius:9px;overflow:hidden}
+svg{display:block;width:100%;overflow:visible}
+.strip{height:7px;border-radius:5px;margin:10px 0 4px}
+.playback{display:grid;grid-template-columns:auto 1fr;margin-top:12px}
+#play{padding:6px 10px;min-width:74px}
+input[type=range]{width:100%;margin:0;padding:0;accent-color:var(--cyan);cursor:pointer}
+#chart{margin:18px 0 6px}
+.legend{font-size:12px;color:var(--dim)}
+.legend span{color:var(--lilac)}
+.balance{border-top:1px solid var(--line);padding-top:16px}
+.entry{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;color:var(--dim)}
+.entry b{font-family:var(--mono);color:var(--ink);font-weight:500}
+.scroll{overflow:auto;max-height:385px;margin-top:15px}
+table{white-space:nowrap;border-collapse:collapse;width:100%;font-size:13px}
+td,th{text-align:right;padding:10px;border-bottom:1px solid var(--line)}
+th{background:#192841;position:sticky;top:0;color:#b5c9e3;font-weight:600}
+tr.active{background:#133945}
+td:first-child,th:first-child{text-align:left}
+td button{padding:4px 11px}
+footer{padding:5px 0 36px;font-size:12px;color:var(--dim)}
+@media(max-width:900px){.grid{grid-template-columns:1fr;gap:0}.kpis,.controls{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}.top{gap:14px}nav{order:3;width:100%;gap:18px;overflow:auto;flex-wrap:nowrap}.box{padding:14px}.kpis .box{padding:12px}.intro{padding:20px 0}#contours{opacity:.26}.kpis small{font-size:11px}}
+@media(max-width:490px){.badge{font-size:9px}.controls{grid-template-columns:1fr;gap:10px}.kpis .box{padding:10px 10px 2px}.kpis b{font-size:19px}.brand{font-size:19px}.row select{min-width:0}.spark{height:24px}.entry{font-size:12px}.top{gap:10px}nav{font-size:12px;gap:14px}}
+</style>
+<header><div class="top">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linejoin="round"><path stroke="#57e9da" d="M2 12 20 3 38 12 20 21Z"/><path stroke="#71c4ff" d="m2 20 18 9 18-9"/><path stroke="#a393ff" d="m2 28 18 9 18-9"/></svg>FloodPlan</div>
+<nav><a href="#maps">Simulation</a><a href="#rock">Geology</a><a href="#plans">Ranking</a><a href="#diagnostics">Diagnostics</a></nav>
+<span class="badge">Synthetic case</span></div></header>
+<main>
+<div class="intro row">
+<svg id="contours" aria-hidden="true" viewBox="0 0 640 154" preserveAspectRatio="none"><defs><linearGradient id="field"><stop stop-color="#4ce3da" stop-opacity="0"/><stop offset=".38" stop-color="#56d3ff"/><stop offset=".72" stop-color="#9f7bff"/><stop offset="1" stop-color="#9388ff" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#field)" stroke-width=".9" id="strata"></g></svg>
+<div><span class="eyebrow">Reservoir simulation &nbsp; / &nbsp; 2D</span><h1>Waterflood planning</h1><p>35 injection plans &nbsp; · &nbsp; 315 grid cells &nbsp; · &nbsp; 1,080 days</p></div>
+<div class="actions"><button id="reset">Reset case</button><button id="export">Export ranking ↓</button></div></div>
+<section class="box"><div class="controls">
+<label>Injection · m³/day<select id="rate"></select></label>
+<label>North / south split<select id="split"></select></label>
+<label>Peak cell limit · bar<input type="number" id="limit" value="350" min="0" max="1000"></label>
+<button class="primary" id="best">Apply best feasible plan</button></div>
+<div id="status" aria-live="polite"></div>
+<details><summary>Economic assumptions · USD per reservoir m³</summary>
+<div class="controls"><label>Oil value<input id="price" type="number" value="300" min="0" max="10000"></label><label>Water injection cost<input id="inj" type="number" value="9" min="0" max="10000"></label><label>Water disposal cost<input id="cost" type="number" value="12" min="0" max="10000"></label><label>Annual discount · %<input id="discount" type="number" value="10" min="0" max="100"></label></div>
+<p>Operating margin is discounted every 30 days. Excludes capital, tax and fixed costs. No shut-in alternative is included. The base plan injects 300 m³/day equally.</p></details></section>
+<div id="kpi" class="grid kpis"></div><p class="legend" style="margin:-4px 0 15px">Cards show final totals and the peak across pressure solves. Curves show 30-day reports, including each report’s highest cell pressure.</p>
+<div class="grid" id="maps">
+<section class="box"><div class="row"><h2>Reservoir map</h2><select id="layer" aria-label="Map layer"><option value="sw">Water saturation</option><option value="p">Pressure</option><option value="kx">Kx · east–west</option><option value="ky">Ky · north–south</option><option value="ratio">Anisotropy · Ky/Kx</option><option value="phi">Porosity</option><option value="pv">Cell pore volume</option></select></div>
+<div id="map"></div><p id="mapnote" class="legend"></p><div class="strip" id="grad"></div><div class="row legend" id="scale"></div>
+<div class="row" style="margin-top:14px"><span class="legend">I · Injector &nbsp; P · Producer &nbsp; ↑ North</span><span id="day"></span></div>
+<div class="playback"><button id="play" aria-label="Play or pause the simulation">▶ Play</button><input type="range" min="0" max="36" value="36" id="time" aria-label="Map and balance date"></div>
+<div class="row legend"><span>Day 0</span><span>Day 540</span><span>Day 1,080</span></div></section>
+<section class="box"><div class="row"><h2>Production profile</h2><select id="metric" aria-label="Production metric"><option value="qo">Oil · m³/day</option><option value="wc">Water cut · %</option><option value="oil">Cumulative oil · m³</option></select></div>
+<div id="chart"></div><div class="legend"><b>━━ Selected</b> &nbsp; <span>┅┅ Base plan</span> &nbsp; · &nbsp; 30-day reporting periods</div>
+<div class="balance" style="margin-top:16px"><div class="row"><h2>Material balance</h2><small id="stamp"></small></div><div id="numbers"></div></div></section></div>
+<section class="box" id="rock"><div class="row"><h2>What changes with the rock?</h2><select id="caseRate" aria-label="Sensitivity injection rate"><option value="400">400 m³/day</option><option value="300">300 m³/day</option></select></div>
+<p>Fixed 50/50 split, identical east–west permeability and total pore volume. Compare one change at a time. The last row uses the planning grid.</p>
+<div class="scroll"><table><thead><tr><th>Permeability</th><th>Porosity</th><th>Peak bar</th><th>Oil m³</th><th>Recovery</th><th>Water cut &gt;1%</th></tr></thead><tbody id="cases"></tbody></table></div>
+<p id="impact"></p><small>Water cut timing is the first 30-day report above 1%. The exact crossing can occur between reports.</small></section>
+<section class="box" id="plans"><div class="row"><h2>Plan ranking</h2><small>35 plans · ranked by margin</small></div><p>Feasible plans first, ordered by discounted operating margin. All values at day 1,080.</p>
+<div class="scroll"><table><thead><tr><th>Plan</th><th>m³/day</th><th>North</th><th>Peak bar</th><th>Oil m³</th><th>Recovery</th><th>Margin</th><th>Constraint</th></tr></thead><tbody id="ranking"></tbody></table></div></section>
+<section class="box" id="diagnostics"><div class="row"><h2>Classical diagnostics</h2><select aria-label="Select diagnostic" id="experiment"></select></div>
+<p>Independent synthetic examples · Tank and well histories are separate from the 2D case.</p><div style="max-width:800px;margin:15px auto"><small id="axes"></small><div id="labplot"></div></div><p id="interpret"></p></section>
+<section class="box"><h2>Engineering basis</h2>
+<p>21 × 15 cells · 25 m square · 12 m thick · <span id="phirange"></span> porosity (20% mean) · 472,500 m³ pore volume · 378,000 m³ initial oil at reservoir conditions.</p>
+<details><summary>Model, constraints and interpretation</summary><p>Oil and water are incompressible. Two production cells are held at 200 bar. The two injection cells share a fixed total rate. Closed boundaries force total liquid production to equal injection, so voidage replacement is one by construction. No gravity, capillary pressure, gas or wellbore pressure losses.</p>
+<p>Python solved two-point finite-volume pressure and upstream water transport for each plan. Map values are rounded snapshots. The pressure test uses the largest computed cell pressure over all pressure solves. This illustrative threshold is not a fracture limit. Economic edits re-rank existing simulations. There is no continuous search or field calibration.</p>
+<p>Water residual = injected − produced water − increase in stored water. Oil residual = initial oil − remaining oil − produced oil. The reported error is the largest absolute phase residual at transport steps and reporting dates so far. A small error confirms conservation only.</p></details></section>
+<footer>FloodPlan v0.3.1 · Educational screening only &nbsp; · &nbsp; <a href="https://www.sintef.no/projectweb/mrst/modules/incomp/">SINTEF flow methods</a> &nbsp; · &nbsp; <a href="https://opm-project.org/wp-content/uploads/2023/06/OPM_Flow_Reference_Manual_2023-04_Rev-0_Reduced.pdf#page=761">OPM Corey curves</a></footer>
+</main>
+<script>
+const D=__DATA__;
+const $=id=>document.getElementById(id), num=(x,n=0)=>x.toLocaleString('en-US',{maximumFractionDigits:n,minimumFractionDigits:n}), pct=x=>num(100*x,1)+'%',money=x=>(x<0?'−':'')+'$'+num(Math.abs(x)/1e6,2)+'M';
+const opts=(id,arr,fn)=>$(id).innerHTML=arr.map(v=>'<option value="'+v+'">'+fn(v)+'</option>').join('');
+opts('rate',[200,300,400,500,600],v=>v);opts('split',[20,30,40,50,60,70,80],v=>v+'% / '+(100-v)+'%');
+const base=D.models[D.base],last=m=>m.rows[36],end=1080;
+let ranked=[],selected;
+$('strata').innerHTML=Array.from({length:30},(_,i)=>
+ '<path d="M0 '+(92+i*2)+' C145 '+(168-i*3)+' 190 '+(18+i*5)+' 296 '+(30+i*2)+' S434 '+(198-i*3)+' 640 '+(18+i*4)+'"/>').join('');
+
+$('phirange').textContent=pct(Math.min(...D.phi))+'–'+pct(Math.max(...D.phi));
+function compare(){
+ const data=D.sensitivity.filter(v=>v.rate==(+$('caseRate').value||400));
+ $('cases').innerHTML=data.map(a=>'<tr class="'+(a===data[3]?'active':'')+'"><td>'+(a.anisotropic?'Directional':'Isotropic')+'</td><td>'+(a.variable_phi?'Variable':'Uniform')+'</td><td>'+num(a.peak_bar,2)+'</td><td>'+num(a.oil_m3)+'</td><td>'+pct(a.recovery)+'</td><td>Day '+a.first_report_wc_above_1pct+'</td></tr>').join('');
+ $('impact').textContent='At '+data[0].rate+' m³/day, the two changes together raise peak pressure by '+num(data[3].peak_bar-data[0].peak_bar,1)+' bar and increase oil recovery by '+num(data[3].oil_m3-data[0].oil_m3)+' m³ in this example.';
+}
+$('caseRate').onchange=compare;
+const pressureCeiling=Math.ceil(Math.max(...D.models.map(m=>last(m).peak))/10)*10;
+const diagnostics=__DIAGNOSTICS__;
+opts('experiment',diagnostics.map((_,i)=>i),i=>diagnostics[i].title);
+function lab(){
+ const a=diagnostics[+$('experiment').value||0],colors=['#53e4d6','#bda2ff','#ffca7a','#ff92b5','#91cfff','#b6e275'];
+ const trans=x=>a.log?Math.log10(x):x;
+ const valid=x=>x!==null&&(!a.log||x>0);
+ const range=v=>{const b=v.filter(valid).map(trans);let l=Math.min(...b),h=Math.max(...b);if(h-l<Math.max(1,Math.abs(h))*1e-8){l-=Math.max(1,Math.abs(h)*.05);h+=Math.max(1,Math.abs(h)*.05)}return [l,h]};
+ const [x0,x1]=range(a.x),[y0,y1]=range(Object.values(a.series).flat());
+ const fmtTick=v=>{const u=a.log?10**v:v;return Math.abs(u)>9999||Math.abs(u)>0&&Math.abs(u)<.01?u.toExponential(2):Number(u.toPrecision(4))};
+ let z='',leg='';
+ for(let j=0;j<=4;j++){
+ const xx=92+j*151,yy=245-j*56;
+ z+='<path d="M92 '+yy+'H696" stroke="#2b3d57"/><text x="85" y="'+(yy+5)+'" text-anchor="end">'+fmtTick(y0+(y1-y0)*j/4)+'</text><text x="'+xx+'" y="269" text-anchor="middle">'+fmtTick(x0+(x1-x0)*j/4)+'</text>'}
+ Object.entries(a.series).forEach(([name,vals],k)=>{
+ let path='',start=true;
+ vals.forEach((v,i)=>{if(!valid(v)||!valid(a.x[i])){start=true;return}
+ const xx=92+604*(trans(a.x[i])-x0)/(x1-x0),yy=245-224*(trans(v)-y0)/(y1-y0);
+ path+=(start?'M':'L')+xx+' '+yy;start=false;
+ z+='<circle cx="'+xx+'" cy="'+yy+'" r="'+(vals.length<50?3:1.8)+'" fill="'+colors[k]+'"><title>'+name+' · '+a.x[i].toPrecision(5)+' → '+v.toPrecision(5)+'</title></circle>'});
+ z+='<path d="'+path+'" stroke="'+colors[k]+'" fill="none" stroke-width="2.4" stroke-dasharray="'+(k===1?'5 5':'none')+'"/>';
+ leg+='<b style="color:'+colors[k]+'">● '+name.replaceAll('_',' ')+'</b> &nbsp; '});
+ $('labplot').innerHTML='<svg viewBox="0 0 750 284" font-size="13" fill="#adc1dc">'+z+'</svg><div class="legend">'+leg+'</div>';
+ $('axes').textContent=a.units;
+ $('interpret').textContent=a.note+(a.title.startsWith('Buckley')?' At the selected '+selected.rate+' m³/day and 472,500 m³ PV, the idealized line gives '+num(.43653042838755474*472500/selected.rate,1)+' days.':'')
+}
+$('experiment').onchange=lab;
+
+function choose(m){$('rate').value=m.rate;$('split').value=Math.round(m.north*100);render()}
+function read(id){const e=$(id);return Math.min(+e.max,Math.max(0,e.value===''?+e.defaultValue:+e.value))}
+function render(){
+ const price=read('price'),inj=read('inj'),cost=read('cost'),d=read('discount')/100,lim=read('limit');
+ for(const m of D.models){
+ m.margin=m.rows.slice(1).reduce((v,r)=>v+30*(price*r.qo-inj*m.rate-cost*r.qw)/(1+d)**(r.day/365),0);
+ m.ok=last(m).peak<=lim;
+ }
+ ranked=[...D.models].sort((a,b)=>Number(b.ok)-Number(a.ok)||b.margin-a.margin);
+ selected=D.models.find(x=>x.rate==$('rate').value&&Math.round(x.north*100)==$('split').value);
+ const z=last(selected),winner=ranked[0],cnt=ranked.filter(m=>m.ok).length;
+ $('best').disabled=!cnt;
+ $('status').innerHTML='<b class="'+(selected.ok?'good':'bad')+'">'+(selected.ok?'Within pressure limit':'Over pressure limit')+'</b> &nbsp; · &nbsp; '+cnt+' of 35 feasible. '+(cnt?'Best tested split at '+winner.rate+' m³/day sends '+Math.round(winner.north*100)+'% north and yields '+money(winner.margin)+'.':'Raise the limit to explore feasible plans.');
+ const spark=(values,i)=>{
+ const color=['#59e8db','#87bcff','#b1a2ff','#ffbb80'][i];
+ const lo=Math.min(...values),span=Math.max(1e-12,Math.max(...values)-lo);
+ const pts=values.map((v,j)=>(j*240/(values.length-1)).toFixed(2)+','+(30-27*(v-lo)/span).toFixed(2)).join(' ');
+ return '<svg class="spark" viewBox="0 0 240 34" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="s'+i+'" x2="0" y2="1"><stop stop-color="'+color+'" stop-opacity=".27"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#s'+i+')" points="0,34 '+pts+' 240,34"/><polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>'
+ };
+ const history=selected.rows.slice(1);
+ let cumulative=0;
+ const trends=[history.map(r=>cumulative+=30*(price*r.qo-inj*selected.rate-cost*r.qw)/(1+d)**(r.day/365)),history.map(r=>r.oil),history.map(r=>r.wc),history.map(r=>Math.max(...r.p))];
+ let index=0;
+ const card=(l,v,s,c='')=>'<div class="box '+c+'"><small>'+l+'</small><b>'+v+'</b><p class="subtitle">'+s+'</p>'+spark(trends[index],index++)+'</div>';
+ $('kpi').innerHTML=card('Discounted margin',money(selected.margin),money(selected.margin-base.margin)+' vs base','accent')+card('Oil recovered',num(z.oil)+' m³',pct(z.rf)+' of initial oil')+card('Final water cut',pct(z.wc),num(z.qw,1)+' m³/day water')+card('Peak pressure',num(z.peak,1)+' bar',num(lim-z.peak,1)+' bar headroom',selected.ok?'':'bad');
+ $('ranking').innerHTML=ranked.map((m,i)=>'<tr class="'+(m===selected?'active':'')+'"><td><button data-i="'+i+'">'+(m===selected?'Selected':'View')+'</button></td><td>'+m.rate+'</td><td>'+Math.round(m.north*100)+'%</td><td>'+num(last(m).peak,1)+'</td><td>'+num(last(m).oil)+'</td><td>'+pct(last(m).rf)+'</td><td>'+money(m.margin)+'</td><td class="'+(m.ok?'good':'bad')+'">'+(m.ok?'Pass':'Over')+'</td></tr>').join('');
+ draw();lab()
+}
+function draw(){
+ const t=+$('time').value,r=selected.rows[t],key=$('layer').value,arr=D[key]||r[key];
+ const rock=['#182649','#394d98','#3e9dc2','#53e2cb','#ffdc85'];
+ const [low,high,unit,colors]={
+   sw:[.2,.8,'%',['#201949','#52358b','#3668be','#139eae','#65f4db']],
+   p:[200,pressureCeiling,' bar',['#172c56','#4456ad','#9b68de','#f18ea8','#ffcf80']],
+   kx:[0,650,' mD',rock],ky:[0,650,' mD',rock],phi:[.12,.26,'%',rock],
+   ratio:[.25,.75,'',rock],pv:[900,1950,' m³',rock]}[key];
+ const fmt=v=>unit==='%'?pct(v):num(v,key==='ratio'?3:1)+unit;
+ $('mapnote').textContent=(D[key]?'Static rock property':'Time-dependent field')+' · Range '+fmt(Math.min(...arr))+' to '+fmt(Math.max(...arr));
+ function color(v){
+ const z=Math.min(3.9999,Math.max(0,4*(v-low)/(high-low))),i=Math.floor(z);
+ const ch=(c,j)=>parseInt(c.slice(j,j+2),16);
+ return 'rgb('+[1,3,5].map(j=>Math.round(ch(colors[i],j)*(1-z+i)+ch(colors[i+1],j)*(z-i))).join(',')+')'}
+ let map=arr.map((v,i)=>'<rect x="'+i%21*20+'" y="'+Math.floor(i/21)*20+'" width="20" height="20" fill="'+color(v)+'" stroke="#fff" stroke-opacity=".15"><title>Row '+(1+Math.floor(i/21))+' · Column '+(1+i%21)+' · '+fmt(v)+'</title></rect>').join('');
+ D.wells.forEach((i,n)=>{const x=i%21*20+10,y=Math.floor(i/21)*20+10;map+='<circle cx="'+x+'" cy="'+y+'" r="13" fill="'+(n<2?'#096775':'#182e3c')+'" stroke="white" stroke-width="2" pointer-events="none"/><text x="'+x+'" y="'+(y+4)+'" pointer-events="none" text-anchor="middle" font-size="11" font-weight="700" fill="white">'+['I1','I2','P1','P2'][n]+'</text>'});
+ $('map').innerHTML='<svg viewBox="0 0 420 300" aria-label="Reservoir grid">'+map+'</svg>';
+ $('grad').style.background='linear-gradient(90deg,'+colors.join(',')+')';$('scale').innerHTML=[low,(low+high)/2,high].map(v=>'<span>'+fmt(v)+'</span>').join('');
+ $('day').textContent='Day '+num(r.day);$('stamp').textContent='DAY '+num(r.day);
+ $('numbers').innerHTML=[['Water injected',num(r.injected)+' m³'],['Water produced',num(r.water)+' m³'],['Net water stored',num(r.stored)+' m³'],['Oil produced',num(r.oil)+' m³'],['Max phase error',r.error.toExponential(2)+' m³'],['Interval oil rate',t?num(r.qo,1)+' m³/day':'—'],['Interval water cut',t?pct(r.wc):'—']].map(([a,b])=>'<div class="entry"><span>'+a+'</span><b>'+b+'</b></div>').join('');
+ let m=$('metric').value, val=a=>m==='wc'?a.wc*100:a[m],max=m==='wc'?100:m==='oil'?250000:600;
+ const x=i=>60+i*401/36,y=v=>200-185*v/max;
+ let chart='';
+ for(let j=0;j<=4;j++){let v=j*max/4;chart+='<path d="M60 '+y(v)+'H461" stroke="#2b3d57"/><text x="51" y="'+(y(v)+4)+'" text-anchor="end">'+num(v)+'</text><text x="'+x(j*9)+'" y="220" text-anchor="middle">'+num(j*270)+'</text>'}
+ chart+='<text x="260" y="242" text-anchor="middle">Days</text><path d="M'+x(t)+' 15V200" stroke="#798d98" stroke-dasharray="3 3"/>';
+ for(const a of [base,selected]){
+ let points=a.rows.map((o,i)=>i||m==='oil'?x(i)+','+y(val(o)):'').join(' ');
+ chart+='<polyline fill="none" stroke="'+(a===base?'#b1a2ff':'#59e8db')+'" stroke-width="3" stroke-dasharray="'+(a===base?'6 5':'none')+'" points="'+points+'"/>'}
+ if(t||m==='oil')chart+='<circle cx="'+x(t)+'" cy="'+y(val(r))+'" r="5" fill="#0fb5ad" stroke="white"/>';
+ $('chart').innerHTML='<svg viewBox="0 0 485 250" font-size="12" fill="#adc1dc">'+chart+'</svg>'
+}
+$('ranking').onclick=e=>{if(e.target.dataset.i!==undefined){choose(ranked[+e.target.dataset.i]);$('status').scrollIntoView({block:'center'})}};
+let timer=null;
+function pause(){
+ if(timer!==null)clearInterval(timer);
+ timer=null;
+ $('play').textContent='▶ Play';
+}
+$('play').onclick=()=>{
+ if(timer!==null){pause();return}
+ if(+$('time').value>=36){$('time').value=0;draw()}
+ $('play').textContent='Ⅱ Pause';
+ timer=setInterval(()=>{
+   $('time').value= Math.min(36,+$('time').value+1);
+   draw();
+   if(+$('time').value>=36)pause();
+ },320);
+};
+$('best').onclick=()=>{if(ranked[0].ok)choose(ranked[0])};
+$('time').oninput=()=>{pause();draw()};
+for(const id of ['metric','layer'])$(id).onchange=draw;
+for(const id of ['rate','split'])$(id).onchange=render;
+for(const id of ['price','inj','cost','discount','limit']){$(id).onchange=()=>{$(id).value=read(id);render()};$(id).oninput=render}
+$('export').onclick=()=>{
+ const csv=['rate_m3d,north_fraction,peak_bar,oil_m3,water_m3,recovery_fraction,margin_usd,feasible,limit_bar,oil_value,injection_cost,disposal_cost,annual_discount_pct',...ranked.map(m=>[m.rate,m.north,last(m).peak,last(m).oil,last(m).water,last(m).rf,m.margin,m.ok,...['limit','price','inj','cost','discount'].map(read)].join(','))].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='FloodPlan_ranking.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+function reset(){pause();$('caseRate').value=400;compare();for(const id of ['price','inj','cost','discount','limit','time'])$(id).value=$(id).defaultValue;$('layer').value='sw';$('metric').value='qo';$('experiment').value=0;choose(base);choose(ranked[0])}
+$('reset').onclick=reset;reset();
+</script></html>

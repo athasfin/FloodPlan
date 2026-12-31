@@ -1,0 +1,10 @@
+Maximum legacy_oil_max_abs_m3 0.0
+Maximum legacy_water_max_abs_m3 0.0
+Maximum legacy_peak_max_abs_bar 0.0
+Maximum legacy_rf_max_abs 0.0
+Maximum oil_diff_pct 0.07918782433136151
+Maximum peak_diff_bar 1.0417636285735057
+Maximum fine_max_balance_m3 4.950561560690403e-08
+Maximum fine_max_flow_m3d 1.1198153515579179e-11
+Changed classification 0
+Fine winner {'rate': 400, 'north': 0.6, 'legacy_oil_max_abs_m3': 0.0, 'legacy_water_max_abs_m3': 0.0, 'legacy_peak_max_abs_bar': np.float64(0.0), 'legacy_rf_max_abs': np.float64(0.0), 'fine_oil_m3': np.float64(206021.87182267325), 'fine_peak_bar': np.float64(346.8663316546704), 'fine_margin_usd': np.float64(50793154.34774307), 'oil_diff_pct': np.float64(0.05296705290360748), 'peak_diff_bar': np.float64(0.13863675116670038), 'changed_350_screen': np.False_, 'fine_max_balance_m3': np.float64(1.9528670236468315e-08), 'fine_max_flow_m3d': 6.465938895416912e-12}
