@@ -1,7 +1,7 @@
 # [FloodPlan](https://athasfin.github.io/FloodPlan/)
 
 **Integrated reservoir simulation, material balance and waterflood screening**  
-Version 0.4.0 · Undergraduate research prototype · Synthetic data only
+Version 0.5.0 · Undergraduate research prototype · Synthetic data only
 
 **[Open the live dashboard →](https://athasfin.github.io/FloodPlan/)** &nbsp; No download or sign-in required.
 
@@ -98,8 +98,8 @@ Rebuilding replaces generated tables and the HTML in the project folder. The sup
 Optional Docker launch from this folder uses the same Streamlit entry point.
 
 ~~~sh
-docker build -t floodplan:0.4.0 .
-docker run --rm -p 127.0.0.1:8501:8501 floodplan:0.4.0
+docker build -t floodplan:0.5.0 .
+docker run --rm -p 127.0.0.1:8501:8501 floodplan:0.5.0
 ~~~
 
 Open http://localhost:8501. The repository supplies a CI configuration for GitHub Actions. The static HTML also runs without a server.

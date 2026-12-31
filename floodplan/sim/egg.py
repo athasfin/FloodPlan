@@ -44,8 +44,18 @@ def phases(sw):
 
 class Egg:
     """TPFA on active cells with eight coupled injectors and four BHP producers."""
-    def __init__(self, folder):
-        active, k = read_grid(folder)
+    def __init__(self, folder=None, *, grid=None):
+        if (grid is None) == (folder is None):
+            raise ValueError("Supply one Egg input")
+        if grid is None:
+            active, k = read_grid(folder)
+            kz = None
+        else:
+            active, k, kz = grid
+            if (active.dtype != bool or active.shape != (7, 60, 60)
+                    or any(a.shape != active.shape or not np.isfinite(a).all()
+                           or a.min() <= 0 for a in (k, kz))):
+                raise ValueError("Invalid Egg grid")
         n = self.n = int(active.sum())
         ids = np.full(active.shape, -1)
         ids[active] = np.arange(n)
@@ -62,6 +72,10 @@ class Egg:
         self.v = slice(len(i)-len(left[-1]),None)
         k = k[active]
         self.t = DARCY*np.concatenate(factors)*2/(1/k[i]+1/k[j])
+        if kz is not None:
+            # The ensemble supplies rounded vertical values in mD.
+            z, v = kz[active], self.v
+            self.t[v] = DARCY*16*2/(1/z[i[v]]+1/z[j[v]])
         self.gravity = self.t[self.v]*DG*4
         cells = np.array([ids[:,y-1,x-1] for x,y in WELLS]).ravel()
         if n != 18553 or np.any(cells < 0):
