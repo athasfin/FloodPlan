@@ -1,0 +1,60 @@
+name: Rebuild surrogate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generate:
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      BATCH: ${{ matrix.batch }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0
+      - run: python -m floodplan.surrogate.proxy
+      - run: python -m floodplan.surrogate.generate reference --workers 3 --ids $(seq $((5*BATCH)) $((5*BATCH+4)))
+      - run: python -m floodplan.surrogate.generate proxy --workers 3 --ids $(seq $((5*BATCH)) $((5*BATCH+4)))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fields-${{ matrix.batch }}
+          path: private/ml/*.npz
+          if-no-files-found: error
+  gather:
+    needs: generate
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fields-*
+          merge-multiple: true
+          path: private/ml
+      - run: |
+          python -c "from ensemble.run import CACHE, download; CACHE.mkdir(parents=True,exist_ok=True); download('include/ACTIVE.INC','ACTIVE.INC')"
+          python -m floodplan.surrogate.train
+          python -m unittest test_surrogate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surrogate-results
+          path: results/surrogate/
+          if-no-files-found: error

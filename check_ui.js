@@ -1,5 +1,9 @@
 const assert=require('assert');
 const elements={};
+for(const id of ['mlRef','mlPred'])elements[id]={getContext:()=>({
+ createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
+ putImageData:frame=>{assert(frame.data.some(v=>v>0))}
+})}
 let tick=null;
 const setInterval=fn=>{tick=fn;return 1};
 const clearInterval=()=>{tick=null};
@@ -15,6 +19,12 @@ for(const mode of ['exact','mc'])for(let m=0;m<7;m++)for(const day of [0,49,119]
  plotForecast();
  for(const area of ['quantiles','distribution','fan'])assert(!/undefined|NaN|Infinity/.test($(area).innerHTML));
 }
+assert.equal(mlIds.length,20);
+for(const id of mlIds)for(let k=0;k<4;k++)for(let f=0;f<2;f++){
+ $('mlId').value=id;$('mlDay').value=k;$('mlField').value=f;$('mlMetric').value=3*f;showML();
+ for(const area of ['mlChart','mlValues','mlScale'])assert(!/undefined|NaN|Infinity/.test($(area).innerHTML));
+}
+resetML();console.log('20 unseen cases, 4 map dates and 2 field variables passed');
 resetForecast();assert($('chance').textContent.includes('72 of 100'));
 console.log('100 Egg models, 7 measures, 2 estimators and target tracking passed');
 assert.equal(($('kpi').innerHTML.match(/class="spark"/g)||[]).length,4);
