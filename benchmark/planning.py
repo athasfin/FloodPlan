@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess
 import numpy as np
-from floodplan.sim import REFERENCE, NX, NY, INJ, PRO, Plan, simulate
+from floodplan.sim import REFERENCE, NX, NY, INJ, PRO
 
 CASES = [(300,50),(400,50),(400,60)]
 
@@ -113,13 +113,14 @@ def execute(rate,north):
         raise RuntimeError(run.stdout[-2000:])
     s = Summary(str(folder/case))
     times = np.array(s.days)
-    bp = [k for k in s.keys() if k.startswith('BPR:')]
+    bp = [k for k in s.keys() if k in ('BPR:2,4,1','BPR:2,12,1')]
     if len(bp)!=2:
         raise ValueError(str(list(s.keys())))
     indices = [np.where(np.isclose(times,d))[0][-1] for d in range(30,1081,30)]
     cum = [s.numpy_vector(k)[indices] for k in ['FOPT','FWPT','FWIT']]
     peak = np.maximum.accumulate(np.maximum(*(s.numpy_vector(k) for k in bp)))[indices]
     data = np.array([times[indices],*cum,peak]).T
+    np.savetxt(folder/"summary.csv", data, delimiter=",", fmt="%.10g")
     for row in data:
         print('PLAN',rate,north,*[f'{x:.10g}' for x in row])
     return data

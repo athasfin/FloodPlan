@@ -36,3 +36,8 @@ jobs:
           tail -30 flow.log
           ls -l
           python ../../benchmark/summary.py STANDARD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opm-summaries
+          path: private/*/summary.csv
+          if-no-files-found: error
