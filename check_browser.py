@@ -25,6 +25,25 @@ def check(browser, width, live):
     expect(page.locator("#map rect")).to_have_count(315)
     expect(page.locator("#kpi .spark")).to_have_count(4)
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    expect(page.locator("#vMonth option")).to_have_count(104)
+    expect(page.locator("#vNote")).to_contain_text("20 April")
+    page.locator("#vSlider").press("Home")
+    expect(page.locator("#vValues")).to_contain_text("Missing")
+    page.locator("#vMonth").select_option("17")
+    page.locator("#vMetric").select_option("oil")
+    expect(page.locator("#vValues")).to_contain_text("-14,339.93")
+    for name in ("cut","gas","split","liquid"):
+        page.locator("#vMetric").select_option(name)
+        expect(page.locator("#vPlot svg")).to_have_count(1)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    with page.expect_download() as exported:
+        page.locator("#saveVolve").click()
+    with exported.value.path().open() as fp:
+        rows = list(csv.DictReader(fp))
+    assert len(rows)==104 and rows[0]["injected"]=="" and float(rows[1]["injected"])==0
+    assert abs(sum(float(r["oil"]) for r in rows)-10037080.61)<.01
+    page.locator("#reset").click()
+    expect(page.locator("#vMonth")).to_have_value("98")
     expect(page.locator("#candidate option")).to_have_count(1291)
     expect(page.locator("#controlCase option")).to_have_count(20)
     expect(page.locator("#controlsSchedule")).to_contain_text("95.400")

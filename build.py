@@ -76,6 +76,11 @@ def compute():
 
 def render():
     html=(ROOT/'template.html').read_text(encoding='utf-8')
+    from floodplan.volve.study import bundle as field
+    field_path=ROOT/'floodplan/volve'
+    html=html.replace('__VOLVE_PANEL__',(field_path/'panel.html').read_text(encoding='utf-8'))
+    html=html.replace('__VOLVE_JS__',(field_path/'panel.js').read_text(encoding='utf-8'))
+    html=html.replace('__VOLVE_DATA__',json.dumps(field(),separators=(',',':'),allow_nan=False))
     from floodplan.opt.report import bundle as controls
     opt_path=ROOT/'floodplan/opt'
     html=html.replace('__OPT_PANEL__',(opt_path/'panel.html').read_text(encoding='utf-8'))

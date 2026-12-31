@@ -1,0 +1,19 @@
+<section class="box" id="volve">
+<div class="row"><div><small class="eyebrow">North Sea &nbsp; / &nbsp; 104 months of field observations</small>
+<h2>Volve production and water injection</h2></div>
+<button id="saveVolve">Export field history ↓</button></div>
+<p>February 2008 to September 2016 · Six producers and two injectors across seven wellbores. F-5 switched from injection to production in April 2016.</p>
+<div class="validation-grid"><div>
+<div class="row"><select id="vMetric" aria-label="Volve comparison"><option value="liquid">Production and injection</option><option value="split">Injector contributions</option><option value="oil">Oil reconciliation</option><option value="gas">Gas reconciliation</option><option value="cut">Water cut</option></select>
+<select id="vMonth" aria-label="Volve observation month"></select></div>
+<div class="legend" id="vLegend"></div><div id="vPlot"></div>
+<input id="vSlider" type="range" min="0" max="103" value="98" aria-label="Volve month index">
+<div class="row legend"><span>Feb 2008</span><span>Sep 2016</span></div>
+</div><div><div id="vValues"></div><p id="vNote" aria-live="polite"></p></div></div>
+<div class="row balance"><h2>What matched the field record?</h2><a href="https://github.com/athasfin/FloodPlan/tree/main/floodplan/volve">Audit and methods ↗</a></div>
+<p>Recorded totals include 10.037 million Sm³ of oil, 15.319 million Sm³ of produced water and 30.330 million Sm³ of water injected. The workbook differs from the Directorate’s gross wellbore totals by −0.32% for oil and +1.79% for gas. Injection was checked against the workbook’s monthly sheet only.</p>
+<details><summary>One-month forecast errors · 65 rolling tests</summary>
+<div class="scroll"><table><thead><tr><th>MAE · Sm³/day</th><th>Last rate</th><th>Ridge with injection</th><th>Ridge without injection</th></tr></thead><tbody id="vErrors"></tbody></table></div>
+<p>Repeating the last rate worked best for oil and produced water. Ridge with injection history worked best for injected water. These are retrospective monitoring tests. They cannot establish what would happen under a different injection policy.</p></details>
+<p>Source data from Equinor and the Volve licence partners, transformed under the <a href="https://www.equinor.com/energy/volve-data-sharing">Equinor Open Data Licence</a>. Gross production check from the <a href="https://factpages.sodir.no/en/field/PageView/All/3420717">Norwegian Offshore Directorate</a>. No endorsement implied. The Egg optimizer runs separately on synthetic data.</p>
+</section>
