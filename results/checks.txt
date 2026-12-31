@@ -58,7 +58,7 @@ test_scores (test_volve.VolveTests.test_scores) ... ok
 test_totals (test_volve.VolveTests.test_totals) ... ok
 
 ----------------------------------------------------------------------
-Ran 58 tests in 5.585s
+Ran 58 tests in 6.137s
 
 OK
 Plan(rate=300, north=0.5) coarse/fine oil 193037.64 192924.85 peak 328.66 328.72 discounted margins 48487669 48455351

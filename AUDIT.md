@@ -31,6 +31,7 @@ Run `python -m unittest test_release test_control` to check identities, mass clo
 | Misleading diagnostic inputs | Reject nonfinite tank properties, decreasing Cole totals and nonpositive active Hall pressure differences under the common-datum assumption. Check gauge and datum before interpreting a rejection. |
 | A user sees a different limit from the one used | Invalid values produce a preview warning and disable applying and exporting. The ranking export gives both simulators' peak pressures and classifications. Test the 350.4-bar disagreement. |
 | Every plan loses money | Show a warning. A positive operating margin still excludes fixed costs, capital and taxes in the 2D planner. The Egg study has separate economics. |
+| Cross-platform grid rounding | The first container run found a maximum relative permeability difference of 2.33 × 10⁻¹⁶ or less on six cells. Test CSV values and row reordering exactly. Allow 32 double-precision epsilons relative error with zero absolute tolerance for regeneration from equations. |
 | Stale assets or broken deployment | Verify the committed manifest before rebuilding. Exercise Chromium on desktop and mobile, compare Pages bytes with the committed HTML, and run the local app examples in Docker. |
 
 ## Evidence boundaries
