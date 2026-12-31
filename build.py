@@ -5,6 +5,7 @@ import json
 import numpy as np
 from floodplan.opt import value
 from phase1 import calculate
+from benchmark.dashboard import bundle
 from floodplan.sim import NX, NY, Plan, simulate, REFERENCE, RockGrid, SWI, INJ, PRO
 
 ROOT = Path(__file__).resolve().parent
@@ -73,6 +74,7 @@ def compute():
 
 def render():
     html=(ROOT/'template.html').read_text(encoding='utf-8')
+    html=html.replace('__BENCHMARK__',json.dumps(bundle(),separators=(',',':'),allow_nan=False))
     (ROOT/'FloodPlan.html').write_text(html.replace("__DIAGNOSTICS__",json.dumps(calculate(),allow_nan=False)).replace('__DATA__',(OUT/'data.json').read_text()),encoding='utf-8')
 
 

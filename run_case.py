@@ -21,8 +21,8 @@ def run(rock, rate, north):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--grid', type=Path, default=ROOT/'samples/rock.csv')
-    parser.add_argument('--rate', type=float, default=400., help='Total injection, rm³/day')
-    parser.add_argument('--north', type=float, default=.60, help='North share, from 0 to 1')
+    parser.add_argument('--rate', type=float, default=300., help='Total injection, rm³/day')
+    parser.add_argument('--north', type=float, default=.40, help='North share, from 0 to 1')
     parser.add_argument('--out', type=Path, default=ROOT/'private/run1')
     args = parser.parse_args()
     rock = RockGrid.from_csv(args.grid)

@@ -40,15 +40,37 @@ def fluid(sw):
     return water+oil, water/(water+oil)
 
 
-def pressure(sw, source, k):
-    """Harmonic total conductivity. Dirichlet producer cells, closed outer faces."""
+def pressure(sw, source, k, *, legacy=False, previous=None):
+    """Harmonic rock transmissibility with upstream mobility on each face.
+
+    Re-solve after changes in flow direction. The old harmonic total
+    conductance is retained solely for the v0.2/v0.3 regression.
+    """
     rock = k if isinstance(k, RockGrid) else RockGrid(k, k, PHI)
-    t = conductance(sw, rock)
     i, j = LEFT, RIGHT
-    lap = coo_matrix((np.r_[t,t,-t,-t],(np.r_[i,j,i,j],np.r_[i,j,j,i])),shape=(N,N)).tocsr()
+    if legacy:
+        t = conductance(sw, rock)
+    else:
+        mobility = fluid(sw)[0]
+        ki = np.where(X_FACE, rock.kx[i], rock.ky[i])
+        kj = np.where(X_FACE, rock.kx[j], rock.ky[j])
+        trans = 2*DARCY*H/(1/ki+1/kj)
+        direction = np.ones(len(i), bool) if previous is None else previous>=0
     dp = np.zeros(N)
-    dp[FREE] = spsolve(lap[FREE][:,FREE], source[FREE])
-    q = t*(dp[i]-dp[j])
+    for _ in range(16):
+        if not legacy:
+            t = trans*np.where(direction, mobility[i], mobility[j])
+        lap = coo_matrix((np.r_[t,t,-t,-t],(np.r_[i,j,i,j],np.r_[i,j,j,i])),shape=(N,N)).tocsr()
+        dp[FREE] = spsolve(lap[FREE][:,FREE], source[FREE])
+        q = t*(dp[i]-dp[j])
+        if legacy:
+            break
+        direction = q>=0
+        change = trans*np.where(direction,mobility[i],mobility[j])-t
+        if np.max(np.abs(change*(dp[i]-dp[j]))) < 1e-10:
+            break
+    else:
+        raise ArithmeticError("Upstream directions did not converge")
     produced = -(lap @ dp)[PRO]
     if not np.all(np.isfinite(dp)) or not np.all(np.isfinite(q)):
         raise ArithmeticError('Pressure solve failed. Check the grid conditioning.')
@@ -68,7 +90,7 @@ class Plan:
     north: float
 
 
-def simulate(plan, refresh=10, cfl=.65, periods=36, k=None, *, rock=None, startup=.5):
+def simulate(plan, refresh=10, cfl=.65, periods=36, k=None, *, rock=None, startup=.5, legacy=False):
     """30-day reports, pressure intervals capped by startup for the first month."""
     if not (0 < plan.rate <= 10000 and 0 <= plan.north <= 1 and
             0 < startup <= 30 and 0 < refresh <= 30 and 0 < cfl <= 1 and isinstance(periods, (int, np.integer)) and periods > 0):
@@ -122,11 +144,11 @@ def simulate(plan, refresh=10, cfl=.65, periods=36, k=None, *, rock=None, startu
                               abs(initial_oil-pv @ (1-sw)-oil))
                     if not np.all((sw>=SWI-1e-9)&(sw<=1-SOR+1e-9)):
                         raise ArithmeticError('Nonphysical saturation')
-                p, q, prod = pressure(sw, source, rock)
+                p, q, prod = pressure(sw, source, rock, legacy=legacy, previous=q)
                 flow_error = max(flow_error, flow_residual(q, source, prod))
                 peak = max(peak, p.max())
         else:
-            p, q, prod = pressure(sw, source, rock)
+            p, q, prod = pressure(sw, source, rock, legacy=legacy)
             flow_error = flow_residual(q, source, prod)
             peak = p.max()
         injected = m*30*plan.rate

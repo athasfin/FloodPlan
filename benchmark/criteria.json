@@ -1,0 +1,11 @@
+{
+  "final_oil_relative_pct": 5,
+  "final_water_relative_pct": 5,
+  "field_oil_rmse_over_injection_pct": 5,
+  "field_water_rmse_over_injection_pct": 5,
+  "injection_relative_pct": 0.5,
+  "field_pressure_mae_bar": 1,
+  "first_1pct_water_cut_difference_days": 60,
+  "worst_well_oil_rmse_over_reference_peak_pct": 15,
+  "injector_bhp_mae_bar": 2
+}

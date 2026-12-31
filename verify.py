@@ -19,7 +19,7 @@ def verify():
         raise ValueError('Unexpected row count')
     checks = []
     for i, plan in enumerate(PLANS):
-        history = simulate(plan, k=geology(), startup=10)
+        history = simulate(plan, k=geology(), startup=10, legacy=True)
         baseline = old[37*i:37*(i+1)]
         for a, b in zip(history, baseline):
             if (float(b['rate']),float(b['north']),int(b['day'])) != (plan.rate,plan.north,a['day']):

@@ -1,0 +1,45 @@
+name: Egg benchmark
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Check published Egg inputs
+        run: python benchmark/source.py
+      - name: Install OPM Flow
+        run: |
+          sudo add-apt-repository -y ppa:opm/ppa
+          sudo apt-get install --no-install-recommends -y libopm-simulators-bin
+          flow --version
+          python -m pip install -r requirements.txt resdata==7.0.2
+      - name: Run 2D cross-checks
+        run: python -m benchmark.planning
+      - name: Run reference
+        run: |
+          cd private/egg
+          flow STANDARD.DATA --enable-terminal-output=false > flow.log 2>&1 || { tail -60 flow.log; tail -30 STANDARD.PRT; exit 1; }
+          tail -30 flow.log
+          ls -l
+          python ../../benchmark/summary.py STANDARD
+      - name: Recompute both FloodPlan grids and check tolerances
+        run: python -m benchmark.assemble
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opm-summaries
+          path: |
+            private/*/summary.csv
+            results/validation/
+          if-no-files-found: error

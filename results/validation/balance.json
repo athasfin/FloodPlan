@@ -1,0 +1,4 @@
+{
+  "floodplan": {"max_phase_residual_m3": 1.78429763764143e-06, "max_local_flow_error_m3d": 5.366658228922461e-10},
+  "fine": {"max_phase_residual_m3": 2.6694033294916153e-06, "max_local_flow_error_m3d": 4.306386358621239e-10}
+}
