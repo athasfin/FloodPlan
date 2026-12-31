@@ -1,20 +1,27 @@
-# FloodPlan
+# [FloodPlan](https://athasfin.github.io/FloodPlan/)
 
 **Integrated reservoir simulation, material balance and waterflood screening**  
 Version 0.3.1 · Undergraduate research prototype · Synthetic data only
+
+**[Open the live dashboard →](https://athasfin.github.io/FloodPlan/)** &nbsp; No download or sign-in required.
 
 [![Engineering checks](https://github.com/athasfin/FloodPlan/actions/workflows/check.yml/badge.svg)](https://github.com/athasfin/FloodPlan/actions/workflows/check.yml)
 [Download the project](https://github.com/athasfin/FloodPlan/archive/refs/heads/main.zip) · [Simulation code](floodplan/sim) · [Verification results](#verification-results)
 
 How much water should each injector receive when reservoir pressure limits the total rate? FloodPlan compares 35 fixed injection strategies using a two-phase finite-volume simulator. Each plan includes pressure and saturation maps, production histories, a material balance check and a discounted operating margin.
 
-![Synthetic waterflood with permeability and porosity maps, final saturation and oil production](FloodPlan_preview.png)
+[![Synthetic waterflood with permeability and porosity maps, final saturation and oil production](FloodPlan_preview.png)](https://athasfin.github.io/FloodPlan/)
 
-## Start in one minute
+## Try a pressure-constrained waterflood
 
-Download the ZIP above and extract the full folder. Double-click **FloodPlan.html** in a modern browser. No Python installation is required for the offline view. Use the **Diagnostics** link to switch between nine classical plots. Switch between pressure, saturation, Kx, Ky, Ky/Kx, porosity and per-cell pore volume. Hover over cells to read values, press **Play** or move the day slider and compare the solid selected production curve with the dashed 300 m³/day base. The top metrics and plan rankings always refer to the end of the run. The map and material balance follow the slider.
+1. [Launch FloodPlan](https://athasfin.github.io/FloodPlan/). Keep injection at **400 m³/day** and the pressure limit at **350 bar**.
+2. Change the north/south split to **50% / 50%**. The peak pressure rises above the limit. Select **Apply best feasible plan** to return to **60% / 40%**.
+3. Press **Play** to watch the water move through the grid. Switch between pressure, saturation, Kx, Ky, Ky/Kx, porosity and cell pore volume. The map and material balance follow the slider. Summary cards and rankings describe the full run.
+4. Try a different water disposal cost under **Economic assumptions** and select **Export ranking** to save a CSV. Open **Diagnostics** to explore nine classical plots.
 
-Change the pressure ceiling to 340 bar and then 300 bar. Click **Apply best feasible plan** after editing constraints. Export a CSV of the new ranking. Rates, maps and histories come from precomputed simulations. Changing the economics only recalculates discounted margins. If the screen rejects every plan there is no recommendation.
+The public dashboard uses 35 precomputed simulations. Changing the economics recalculates discounted margins immediately. The local Python app supports custom rock grids and new simulations.
+
+For offline use, download the project ZIP, extract it and open **FloodPlan.html** in a browser.
 
 ## Which injection split passes the pressure screen?
 
@@ -73,6 +80,7 @@ Node is only needed for the dashboard logic test. The separate Chromium test che
 python -m pip install "playwright>=1.49,<2"
 python -m playwright install chromium
 python check_browser.py
+python check_browser.py --live
 ~~~
 
 Rebuilding replaces generated tables and the HTML in the project folder. The supplied samples are synthetic. Running examples.py regenerates the oil, gas and well examples. Keep user data separately. The optional local Streamlit app accepts per-module CSVs with the exact sample headers. It does not commit uploaded records to the repository. Do not publish confidential data.
@@ -190,7 +198,7 @@ The 36 reporting intervals each last 30 days. At interval end day t, cash flow =
 - results/grid.csv holds Kx, Ky, porosity, Ky/Kx and PV. results/history.csv holds cumulative oil, water, injected and stored change in rm³. qo and qw are interval-average rm³/day. wc, rf and north are fractions. Peak and errors are running values. Day zero has no interval rates.
 - results/plans.csv contains the 35 reference rankings before sorting. results/data.json contains display maps and report series. Pressure is rounded to 0.001 bar, saturation to five decimals. Conservation uses the unrounded states.
 - results/tank.csv, cole.csv, diagnostics.csv, welge.csv and front.csv contain the Phase 1 calculations. Rebuild with python phase1.py or rebuild the integrated dashboard with python build.py.
-- verify.py reruns all archived and refined cases. Tests use unittest and are pytest-compatible. The packaged run used Python 3.12 with unittest. check_ui.js checks dashboard calculations and generated markup with a simulated DOM. The Streamlit routes were exercised with stubbed widgets. See the [Actions logs](https://github.com/athasfin/FloodPlan/actions) for hosted test results. The browser job checks the standalone HTML. Docker and Streamlit rendering require separate checks.
+- verify.py reruns all archived and refined cases. Tests use unittest and are pytest-compatible. The packaged run used Python 3.12 with unittest. check_ui.js checks dashboard calculations and generated markup with a simulated DOM. The Streamlit routes were exercised with stubbed widgets. See the [Actions logs](https://github.com/athasfin/FloodPlan/actions) for hosted test results. The browser job checks the offline dashboard and, on pushes to main, the [published site](https://athasfin.github.io/FloodPlan/). GitHub Pages serves the tested FloodPlan.html as index.html from the root of the gh-pages branch. Refresh that copy when releasing a new dashboard. Docker and Streamlit rendering require separate checks.
 
 ## Next research gates
 

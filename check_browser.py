@@ -1,4 +1,5 @@
-"""Offline Chromium smoke test for the standalone dashboard. See README."""
+"""Offline and live Chromium smoke test for the standalone dashboard. See README."""
+import argparse
 import csv
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -6,28 +7,51 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(__file__).resolve().parent
 
 
-def check(browser, width):
+LIVE_URL = "https://athasfin.github.io/FloodPlan/"
+
+
+def check(browser, width, live):
     page = browser.new_page(viewport={"width": width, "height": 920})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto((ROOT/"FloodPlan.html").as_uri())
+    html = ROOT / "FloodPlan.html"
+    response = page.goto(LIVE_URL if live else html.as_uri(), timeout=60000)
+    if live:
+        assert response is not None and response.status == 200, page.url
+        assert page.url == LIVE_URL
+        assert response.body() == html.read_bytes(), "Live and committed dashboards differ"
+        print(f"HTTP 200, exact match to FloodPlan.html at {page.url}")
     expect(page.locator("#status")).to_contain_text("16 of 35 feasible")
     expect(page.locator("#map rect")).to_have_count(315)
     expect(page.locator("#kpi .spark")).to_have_count(4)
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.locator("#split").select_option("50")
+    expect(page.locator("#status")).to_contain_text("Over pressure limit")
+    page.locator("#best").click()
+    expect(page.locator("#split")).to_have_value("60")
+    expect(page.locator("#status")).to_contain_text("Within pressure limit")
     page.locator("#play").click()
     expect(page.locator("#time")).not_to_have_value("36")
     page.locator("#play").click()
     expect(page.locator("#play")).to_contain_text("Play")
-    page.locator("#layer").select_option("phi")
+    for layer in ("sw", "p", "kx", "ky", "ratio", "pv", "phi"):
+        page.locator("#layer").select_option(layer)
+        expect(page.locator("#map rect")).to_have_count(315)
+        expect(page.locator("#mapnote")).not_to_contain_text("NaN")
     expect(page.locator("#mapnote")).to_contain_text("13.1%")
     page.locator("#limit").fill("210")
     expect(page.locator("#best")).to_be_disabled()
     page.locator("#reset").click()
     expect(page.locator("#time")).to_have_value("36")
     expect(page.locator("#split")).to_have_value("60")
-    page.locator("#experiment").select_option("8")
-    expect(page.locator("#labplot svg")).to_have_count(1)
+    for i in range(9):
+        page.locator("#experiment").select_option(str(i))
+        expect(page.locator("#labplot svg")).to_have_count(1)
+    page.locator("summary").first.click()
+    initial = page.locator("#kpi b").first.inner_text()
+    page.locator("#cost").fill("30")
+    expect(page.locator("#kpi b").first).not_to_have_text(initial)
+    page.locator("#reset").click()
     with page.expect_download() as event:
         page.locator("#export").click()
     with event.value.path().open() as f:
@@ -36,13 +60,17 @@ def check(browser, width):
     assert table[0]["rate_m3d"] == "400" and table[0]["north_fraction"] == "0.6"
     assert sum(r["feasible"] == "true" for r in table) == 16
     assert not errors, errors
-    print(f"Offline dashboard passed at {width} px")
+    mode = "Live" if live else "Offline"
+    print(f"{mode} dashboard passed at {width} px")
     page.close()
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--live", action="store_true", help="Check the public GitHub Pages URL")
+    args = parser.parse_args()
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for width in (1440, 390):
-            check(browser, width)
+            check(browser, width, args.live)
         browser.close()
