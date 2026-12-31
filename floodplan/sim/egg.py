@@ -129,7 +129,7 @@ class Egg:
             raise ArithmeticError(f"Crossflow outside model: {qi.min()}, {qp.min()}")
         return q,qi,qp,np.max(abs(mat@u-rhs))
 
-    def simulate(self, days=3600, refresh=10, cfl=.78):
+    def simulate(self, days=3600, refresh=10, cfl=.78, *, observe=None):
         if not (days>0 and days%30==0 and 0<cfl<=1 and 0<refresh<=30):
             raise ValueError("Invalid time controls")
         sw = np.full(self.n,.1)
@@ -178,6 +178,8 @@ class Egg:
             stored = PV*(sw-.1).sum()
             balance = max(balance,abs(oil-stored),abs(day*RATE*8-water-stored))
             p = self.u[:self.n]+395+self.depth*.08825985
+            if observe is not None:
+                observe(day, sw, p)
             history.append([day,oil,water,day*RATE*8,qop.sum(),qw.sum(),qi.sum(),
                             p.mean(),*(395+self.u[self.n:]),*qop])
         return np.array(history),float(balance),float(residual)
