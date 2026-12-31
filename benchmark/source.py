@@ -21,11 +21,12 @@ with tarfile.open(path) as z:
 
 # Restore the full vertical completions of the standard Egg specification.
 deck=(out/"EGG_MODEL_ECL.DATA").read_text()
+deck="\n".join(line.split("--")[0].strip() for line in deck.splitlines())+"\n"
 a,b=deck.index("COMPDAT"),deck.index("WCONPROD")
 connections,n=re.subn(r"\b(?:4\s+7|1\s+3)\s+'OPEN'", "1 7 'OPEN'",deck[a:b])
 if n!=12:
     raise ValueError("Expected 12 full-height completions")
-deck=(deck[:a]+connections+deck[b:]).replace("SUMMARY","SUMMARY\nFPR\n")
+deck=(deck[:a]+connections+deck[b:]).replace("\nSUMMARY\n","\nSUMMARY\nFPR\n")
 schedule=(out/'SCHEDULE_NEW.INC').read_text()
 print(schedule[:520])
 print(deck[deck.index("COMPDAT"):][:200])
